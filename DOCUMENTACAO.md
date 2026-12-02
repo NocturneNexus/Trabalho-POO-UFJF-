@@ -176,6 +176,30 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 - **Por que foi criada:** Atende à necessidade de persistir dados e configurações dos restaurantes em arquivo texto.
 - **Importância no sistema:** Sem ela, restaurantes cadastrados ou editados não seriam recuperados na próxima execução; relaciona-se com Repositorio, Restaurante, Endereco e PersistenciaException.
 
+### CardapioServico
+- **Pacote:** br.ufjf.dcc025.rufood.servico
+- **Para que serve:** Gerencia operações de cadastro, edição, remoção, disponibilidade, pratos do dia e seções dos itens do cardápio.
+- **Por que foi criada:** Atende aos requisitos de gerenciamento de cardápio, seções e pratos do dia do restaurante sem colocar regras na interface gráfica[cite: 1, 2].
+- **Importância no sistema:** Centraliza as regras de cardápio e validações de itens; relaciona-se com ItemCardapio, ItemCardapioRepositorio, DadoInvalidoException e PersistenciaException.
+
+### CupomServico
+- **Pacote:** br.ufjf.dcc025.rufood.servico
+- **Para que serve:** Gerencia a criação, consulta, validação e cálculo de desconto de cupons vinculados a restaurantes.
+- **Por que foi criada:** Atende à exigência de criar cupons e validá-los por restaurante emissor e data de validade[cite: 1, 2].
+- **Importância no sistema:** Garante que apenas cupons válidos do restaurante sejam aplicados e calculados corretamente; relaciona-se com Cupom, TipoDesconto, CupomRepositorio, CupomInvalidoException, DadoInvalidoException e PersistenciaException.
+
+### PedidoRestauranteServico
+- **Pacote:** br.ufjf.dcc025.rufood.servico
+- **Para que serve:** Gerencia a consulta de pedidos recebidos pelo restaurante, aceite, recusa com estorno e avanço de situação dentro da sequência permitida.
+- **Por que foi criada:** Atende aos requisitos de gestão de pedidos recebidos, priorização de ações pendentes, estorno na recusa e bloqueio de transições inválidas[cite: 1, 2].
+- **Importância no sistema:** Protege o ciclo de vida dos pedidos e a devolução de saldo ao cliente em caso de recusa; relaciona-se com Pedido, Cliente, SituacaoPedido, CupomServico, PedidoRepositorio, DadoInvalidoException, SituacaoInvalidaException e PersistenciaException[cite: 1].
+
+### RestauranteServico
+- **Pacote:** br.ufjf.dcc025.rufood.servico
+- **Para que serve:** Gerencia cadastro, edição, remoção, configuração de funcionamento, contagem de pedidos em andamento e média de avaliações de restaurantes.
+- **Por que foi criada:** Atende aos requisitos de administração e configuração operacional do restaurante e cálculo de sua média avaliativa[cite: 1, 2].
+- **Importância no sistema:** Centraliza as regras do perfil Restaurante e integra dados de restaurantes, avaliações e pedidos em andamento; relaciona-se com Restaurante, Endereco, Avaliacao, SituacaoPedido, RestauranteRepositorio, PedidoRepositorio, DadoInvalidoException e PersistenciaException[cite: 1].
+
 
 
 ## Conceitos de OO aplicados

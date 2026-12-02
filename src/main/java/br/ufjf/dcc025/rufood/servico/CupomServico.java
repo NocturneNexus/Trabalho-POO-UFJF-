@@ -1,0 +1,91 @@
+/* Autor - Estêvão Incerti Almeida - 202565027AC */
+package br.ufjf.dcc025.rufood.servico;
+
+import br.ufjf.dcc025.rufood.enums.TipoDesconto;
+import br.ufjf.dcc025.rufood.excecao.CupomInvalidoException;
+import br.ufjf.dcc025.rufood.excecao.DadoInvalidoException;
+import br.ufjf.dcc025.rufood.excecao.PersistenciaException;
+import br.ufjf.dcc025.rufood.modelo.Cupom;
+import br.ufjf.dcc025.rufood.repositorio.CupomRepositorio;
+import br.ufjf.dcc025.rufood.repositorio.Repositorio;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+public class CupomServico {
+    private final Repositorio<Cupom> cupomRepositorio;
+
+    public CupomServico() {
+        this.cupomRepositorio = new CupomRepositorio();
+    }
+
+    public CupomServico(Repositorio<Cupom> cupomRepositorio) throws DadoInvalidoException {
+        if (cupomRepositorio == null) {
+            throw new DadoInvalidoException("O repositorio de cupons e obrigatorio.");
+        }
+        this.cupomRepositorio = cupomRepositorio;
+    }
+
+    public Cupom criarCupom(
+            String codigo,
+            TipoDesconto tipo,
+            double valor,
+            LocalDate validade,
+            String idRestaurante
+    ) throws DadoInvalidoException, PersistenciaException {
+        Cupom cupom = new Cupom(codigo, tipo, valor, validade, idRestaurante);
+        cupomRepositorio.salvar(cupom);
+        return cupom;
+    }
+
+    public List<Cupom> listarCuponsPorRestaurante(String idRestaurante) throws DadoInvalidoException, PersistenciaException {
+        if (idRestaurante == null || idRestaurante.trim().isEmpty()) {
+            throw new DadoInvalidoException("O identificador do restaurante e obrigatorio.");
+        }
+        List<Cupom> todos = cupomRepositorio.listarTodos();
+        List<Cupom> doRestaurante = new ArrayList<>();
+        for (Cupom cupom : todos) {
+            if (idRestaurante.trim().equals(cupom.getIdRestaurante())) {
+                doRestaurante.add(cupom);
+            }
+        }
+        return doRestaurante;
+    }
+
+    public Cupom validarCupom(String codigo, String idRestaurante, LocalDate dataReferencia) throws CupomInvalidoException, PersistenciaException {
+        if (codigo == null || codigo.trim().isEmpty()) {
+            throw new CupomInvalidoException("Informe o codigo do cupom.");
+        }
+        if (idRestaurante == null || idRestaurante.trim().isEmpty()) {
+            throw new CupomInvalidoException("Restaurante do cupom nao informado.");
+        }
+        LocalDate referencia = (dataReferencia != null) ? dataReferencia : LocalDate.now();
+        Cupom cupom = cupomRepositorio.buscarPorId(codigo.trim());
+        if (cupom == null) {
+            throw new CupomInvalidoException("Cupom inexistente.");
+        }
+        if (!idRestaurante.trim().equals(cupom.getIdRestaurante())) {
+            throw new CupomInvalidoException("Este cupom nao pertence a este restaurante.");
+        }
+        if (cupom.getValidade().isBefore(referencia)) {
+            throw new CupomInvalidoException("Cupom vencido.");
+        }
+        return cupom;
+    }
+
+    public double calcularDesconto(Cupom cupom, double subtotalItens) {
+        if (cupom == null || subtotalItens <= 0) {
+            return 0.0;
+        }
+        double desconto;
+        if (cupom.getTipo() == TipoDesconto.FIXO) {
+            desconto = cupom.getValor();
+        } else {
+            desconto = subtotalItens * (cupom.getValor() / 100.0);
+        }
+        if (desconto > subtotalItens) {
+            return subtotalItens;
+        }
+        return desconto;
+    }
+}
