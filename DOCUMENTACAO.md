@@ -20,61 +20,61 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 ## Classes
 
 ### CodigoEntregaInvalidoException
-- **Pacote:** main.java.br.ufjf.dcc025.rufood.excecao
+- **Pacote:** br.ufjf.dcc025.rufood.excecao
 - **Para que serve:** Sinaliza que o código de entrega informado não confere com o código do pedido.
 - **Por que foi criada:** Atende à necessidade de bloquear o encerramento da entrega quando o código informado está incorreto.
 - **Importância no sistema:** Impede a conclusão indevida de entregas com código inválido e permite informar o erro ao usuário; relaciona-se com RUFoodException, serviços e telas.
 
 ### CupomInvalidoException
-- **Pacote:** main.java.br.ufjf.dcc025.rufood.excecao
+- **Pacote:** br.ufjf.dcc025.rufood.excecao
 - **Para que serve:** Sinaliza que um cupom não existe, está vencido ou pertence a outro restaurante.
 - **Por que foi criada:** Atende à exigência de validar cupons apenas do restaurante emissor e dentro do prazo de validade.
 - **Importância no sistema:** Evita que cupons expirados ou de outros estabelecimentos sejam aplicados; relaciona-se com RUFoodException, serviços e telas.
 
 ### DadoInvalidoException
-- **Pacote:** main.java.br.ufjf.dcc025.rufood.excecao
+- **Pacote:** br.ufjf.dcc025.rufood.excecao
 - **Para que serve:** Sinaliza que dados de entrada não atendem às regras de validação do sistema.
 - **Por que foi criada:** Atende à necessidade de validar campos obrigatórios, nomes, documentos, preços, quantidades e demais entradas.
 - **Importância no sistema:** Garante a integridade das informações recebidas e orienta o usuário na correção; relaciona-se com RUFoodException, modelo, serviços e telas.
 
 ### PersistenciaException
-- **Pacote:** main.java.br.ufjf.dcc025.rufood.excecao
+- **Pacote:** br.ufjf.dcc025.rufood.excecao
 - **Para que serve:** Sinaliza falhas durante operações de leitura ou escrita de dados em arquivo.
 - **Por que foi criada:** Atende à necessidade de padronizar o tratamento de erros de entrada e saída na persistência em arquivos texto.
 - **Importância no sistema:** Evita falhas silenciosas ou exceções de I/O sem tratamento adequado nas camadas superiores; relaciona-se com RUFoodException, repositórios, serviços e telas.
 
 ### RestauranteIndisponivelException
-- **Pacote:** main.java.br.ufjf.dcc025.rufood.excecao
+- **Pacote:** br.ufjf.dcc025.rufood.excecao
 - **Para que serve:** Sinaliza que o restaurante está fechado ou atingiu o limite de pedidos em andamento.
 - **Por que foi criada:** Atende à regra de que restaurantes fechados ou no limite não podem receber novos pedidos.
 - **Importância no sistema:** Protege a capacidade operacional do restaurante e bloqueia compras inválidas; relaciona-se com RUFoodException, serviços e telas.
 
 ### RUFoodException
-- **Pacote:** main.java.br.ufjf.dcc025.rufood.excecao
+- **Pacote:** br.ufjf.dcc025.rufood.excecao
 - **Para que serve:** Funciona como exceção base verificada para os erros de regra de negócio e persistência do RUFood.
 - **Por que foi criada:** Atende à necessidade de agrupar todas as exceções verificadas do domínio sob uma mesma superclasse.
 - **Importância no sistema:** Permite o tratamento padronizado e específico das falhas recuperáveis do sistema; relaciona-se com as subclasses de excecao, serviços e telas.
 
 ### SaldoInsuficienteException
-- **Pacote:** main.java.br.ufjf.dcc025.rufood.excecao
+- **Pacote:**br.ufjf.dcc025.rufood.excecao
 - **Para que serve:** Sinaliza que o saldo do cliente é menor do que o valor necessário para a operação.
 - **Por que foi criada:** Atende à regra de pagamento exclusivamente pelo saldo no aplicativo, impedindo compra sem crédito suficiente.
 - **Importância no sistema:** Impede débitos acima do saldo disponível e avisa o cliente na interface; relaciona-se com RUFoodException, serviços e telas.
 
 ### SituacaoInvalidaException
-- **Pacote:** main.java.br.ufjf.dcc025.rufood.excecao
+- **Pacote:** br.ufjf.dcc025.rufood.excecao
 - **Para que serve:** Sinaliza que uma transição de situação do pedido não é permitida.
 - **Por que foi criada:** Atende à regra de bloquear mudanças fora da sequência válida do ciclo de vida do pedido.
 - **Importância no sistema:** Garante a consistência dos estados do pedido entre restaurante, cliente e motoboy; relaciona-se com RUFoodException, serviços e telas.
 
 ### SituacaoPedido
-- **Pacote:** main.java.br.ufjf.dcc025.rufood.enums
+- **Pacote:** br.ufjf.dcc025.rufood.enums
 - **Para que serve:** Representa os estados possíveis do ciclo de vida de um pedido no sistema.
 - **Por que foi criada:** Atende à padronização única dos estados do pedido entre os três módulos do trabalho.
 - **Importância no sistema:** Sem ela, o fluxo de aceite, preparo, entrega, conclusão ou recusa não teria estados padronizados; relaciona-se com Pedido, serviços e telas.
 
 ### TipoDesconto
-- **Pacote:** main.java.br.ufjf.dcc025.rufood.enums
+- **Pacote:** br.ufjf.dcc025.rufood.enums
 - **Para que serve:** Define se um cupom aplica desconto em valor fixo ou em percentual.
 - **Por que foi criada:** Atende ao requisito de oferecer cupons de desconto por valor fixo ou percentual.
 - **Importância no sistema:** Permite diferenciar a regra de cálculo de desconto dos cupons; relaciona-se com Cupom, serviços e telas.
