@@ -1,0 +1,115 @@
+/* Autor - Estêvão Incerti Almeida - 202565027AC */
+package br.ufjf.dcc025.rufood.modelo;
+
+import br.ufjf.dcc025.rufood.excecao.DadoInvalidoException;
+import java.util.Objects;
+import java.util.UUID;
+
+public class ItemCardapio {
+    private String id;
+    private String nome;
+    private String descricao;
+    private double preco;
+    private String secao;
+    private boolean disponivel;
+    private boolean pratoDoDia;
+
+    public ItemCardapio(String id, String nome, String descricao, double preco, String secao, boolean disponivel, boolean pratoDoDia) throws DadoInvalidoException {
+        if (id == null || id.trim().isEmpty()) {
+            this.id = UUID.randomUUID().toString();
+        } else {
+            this.id = id.trim();
+        }
+        setNome(nome);
+        setDescricao(descricao);
+        setPreco(preco);
+        setSecao(secao);
+        this.disponivel = disponivel;
+        this.pratoDoDia = pratoDoDia;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) throws DadoInvalidoException {
+        if (nome == null || nome.trim().length() <= 1) {
+            throw new DadoInvalidoException("O nome do item deve ter mais de um caractere.");
+        }
+        this.nome = nome.trim();
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public void setDescricao(String descricao) throws DadoInvalidoException {
+        if (descricao == null || descricao.trim().isEmpty()) {
+            throw new DadoInvalidoException("A descricao do item e obrigatoria.");
+        }
+        this.descricao = descricao.trim();
+    }
+
+    public double getPreco() {
+        return preco;
+    }
+
+    public void setPreco(double preco) throws DadoInvalidoException {
+        if (preco <= 0) {
+            throw new DadoInvalidoException("O preco do item deve ser positivo.");
+        }
+        this.preco = preco;
+    }
+
+    public String getSecao() {
+        return secao;
+    }
+
+    public void setSecao(String secao) throws DadoInvalidoException {
+        if (secao == null || secao.trim().isEmpty()) {
+            throw new DadoInvalidoException("A secao do item e obrigatoria.");
+        }
+        this.secao = secao.trim();
+    }
+
+    public boolean isDisponivel() {
+        return disponivel;
+    }
+
+    public void setDisponivel(boolean disponivel) {
+        this.disponivel = disponivel;
+    }
+
+    public boolean isPratoDoDia() {
+        return pratoDoDia;
+    }
+
+    public void setPratoDoDia(boolean pratoDoDia) {
+        this.pratoDoDia = pratoDoDia;
+    }
+
+    @Override
+    public String toString() {
+        return nome + " - R$ " + String.format("%.2f", preco);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof ItemCardapio outro)) {
+            return false;
+        }
+        return Objects.equals(id, outro.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+}

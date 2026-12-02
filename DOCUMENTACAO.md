@@ -79,6 +79,75 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 - **Por que foi criada:** Atende ao requisito de oferecer cupons de desconto por valor fixo ou percentual.
 - **Importância no sistema:** Permite diferenciar a regra de cálculo de desconto dos cupons; relaciona-se com Cupom, serviços e telas.
 
+
+### Avaliacao
+- **Pacote:** br.ufjf.dcc025.rufood.modelo
+- **Para que serve:** Representa a avaliação de 1 a 5 estrelas atribuída a um restaurante ou motoboy referente a um pedido.
+- **Por que foi criada:** Atende ao requisito de avaliar restaurantes e motoboys após a entrega e calcular médias de notas.
+- **Importância no sistema:** Sem ela, não haveria registro de notas para compor a avaliação exibida de restaurantes e motoboys; relaciona-se com Avaliavel, Restaurante, Motoboy e DadoInvalidoException.
+
+### Avaliavel
+- **Pacote:** br.ufjf.dcc025.rufood.modelo
+- **Para que serve:** Define o contrato para entidades que recebem avaliações e calculam a média de estrelas.
+- **Por que foi criada:** Permite que Restaurante e Motoboy compartilhem o comportamento de avaliação sem duplicar hierarquia de classes.
+- **Importância no sistema:** Garante padronização no cálculo e registro de avaliações entre entidades avaliáveis; relaciona-se com Avaliacao, Restaurante e Motoboy.
+
+### Cliente
+- **Pacote:** br.ufjf.dcc025.rufood.modelo
+- **Para que serve:** Representa o usuário comprador do sistema, com CPF e saldo disponível.
+- **Por que foi criada:** Atende ao perfil de Cliente e às regras de pagamento e saldo no aplicativo.
+- **Importância no sistema:** Sem ela, não há comprador identificado nem saldo para realizar ou estornar pedidos; relaciona-se com Usuario, Pedido e DadoInvalidoException.   
+
+### Cupom
+- **Pacote:** br.ufjf.dcc025.rufood.modelo
+- **Para que serve:** Representa um cupom de desconto vinculado a um restaurante, com tipo, valor e data de validade.
+- **Por que foi criada:** Atende ao requisito de criação de cupons pelo restaurante e aplicação restrita ao emissor e ao prazo válido.
+- **Importância no sistema:** Sem ela, não é possível representar ou validar descontos em pedidos; relaciona-se com TipoDesconto, Restaurante, Pedido e DadoInvalidoException.   
+
+### Endereco
+- **Pacote:** br.ufjf.dcc025.rufood.modelo
+- **Para que serve:** Representa a localização textual e as coordenadas inteiras (x, y) de um usuário ou estabelecimento.
+- **Por que foi criada:** Atende à padronização de endereços e ao cálculo de distância e frete no sistema.
+- **Importância no sistema:** Sem ela, não há coordenadas para calcular distância ou endereços para retirada e entrega; relaciona-se com Usuario e DadoInvalidoException.   
+
+### ItemCardapio
+- **Pacote:** br.ufjf.dcc025.rufood.modelo
+- **Para que serve:** Representa um item vendido no cardápio de um restaurante, com seção, preço, disponibilidade e destaque de prato do dia.
+- **Por que foi criada:** Atende ao gerenciamento do cardápio, organização por seções, controle de disponibilidade e destaque de pratos do dia.
+- **Importância no sistema:** Sem ela, o restaurante não pode cadastrar ou organizar itens compráveis; relaciona-se com Restaurante, ItemPedido e DadoInvalidoException.   
+
+### ItemPedido
+- **Pacote:** br.ufjf.dcc025.rufood.modelo
+- **Para que serve:** Associa um item do cardápio à quantidade solicitada em um pedido.
+- **Por que foi criada:** Atende à montagem de pedidos com múltiplos itens e quantidades positivas.
+- **Importância no sistema:** Sem ela, um pedido não registra quantidades de cada item escolhido; relaciona-se com ItemCardapio, Pedido e DadoInvalidoException.
+
+### Motoboy
+- **Pacote:** br.ufjf.dcc025.rufood.modelo
+- **Para que serve:** Representa o usuário entregador, com CPF, disponibilidade, frete mínimo, volume máximo e avaliações.
+- **Por que foi criada:** Atende ao perfil de Motoboy e às preferências e avaliações de entrega.Importância no sistema: Sem ela, não há entidade para assumir e concluir entregas no pedido; relaciona-se com Usuario, Avaliavel, Avaliacao, Pedido e DadoInvalidoException.
+
+### Pedido
+- **Pacote:** br.ufjf.dcc025.rufood.modelo
+- **Para que serve:** Representa um pedido realizado no sistema, conectando cliente, restaurante, motoboy, itens, cupom, situação, código de entrega, frete e gorjeta.
+- **Por que foi criada:** Atende ao núcleo da transação de compra e entrega entre os três perfis do RUFood.
+- **Importância no sistema:** Sem ela, o fluxo completo de compra, preparo e entrega não existe; relaciona-se com Cliente, Restaurante, Motoboy, ItemPedido, Cupom, SituacaoPedido e DadoInvalidoException.
+
+### Restaurante
+- **Pacote:** br.ufjf.dcc025.rufood.modelo
+- **Para que serve:** Representa o estabelecimento vendedor, com CNPJ, tipo de comida, horário, status aberto/fechado, limite de pedidos, cardápio, cupons e avaliações.
+- **Por que foi criada:** Atende ao perfil de Restaurante e às regras de funcionamento, cardápio, cupons e avaliações.
+- **Importância no sistema:** Sem ela, não há estabelecimento para ofertar itens, criar cupons ou gerenciar pedidos recebidos; relaciona-se com Usuario, Avaliavel, ItemCardapio, Cupom, Avaliacao e DadoInvalidoException.
+
+### Usuario
+- **Pacote:** br.ufjf.dcc025.rufood.modelo
+- **Para que serve:** Define a classe base abstrata dos perfis de usuário com identificação, nome, e-mail, senha e endereço.
+- **Por que foi criada:** Atende à modelagem comum de usuários e à exigência de herança e classe abstrata para os perfis do sistema.
+- **Importância no sistema:** Sem ela, Cliente, Restaurante e Motoboy não compartilham base comum nem perfil polimórfico; relaciona-se com Endereco, Cliente, Restaurante, Motoboy e DadoInvalidoException.
+
+
+
+
 ## Conceitos de OO aplicados
 | Conceito | Onde (arquivo:linha) | Por que foi usado |
 
