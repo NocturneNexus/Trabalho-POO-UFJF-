@@ -150,13 +150,13 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 - **Pacote:** br.ufjf.dcc025.rufood.repositorio
 - **Para que serve:** Gerencia a leitura e a escrita de cupons de desconto no arquivo dados/cupons.txt.
 - **Por que foi criada:** Atende à necessidade de persistir os cupons criados pelos restaurantes entre execuções do sistema.
-- **Importância no sistema:** Sem ela, cupons cadastrados seriam perdidos ao encerrar a aplicação; relaciona-se com Repositorio, Cupom, TipoDesconto e PersistenciaException.[cite: 1]
+- **Importância no sistema:** Sem ela, cupons cadastrados seriam perdidos ao encerrar a aplicação; relaciona-se com Repositorio, Cupom, TipoDesconto e PersistenciaException.
 
 ### ItemCardapioRepositorio
 - **Pacote:** br.ufjf.dcc025.rufood.repositorio
 - **Para que serve:** Gerencia a leitura e a escrita de itens de cardápio no arquivo dados/itens.txt.
 - **Por que foi criada:** Atende à necessidade de salvar, consultar, editar e remover produtos do cardápio em arquivo texto.
-- **Importância no sistema:** Sem ela, o cardápio não persistiria após fechar o programa; relaciona-se com Repositorio, ItemCardapio e PersistenciaException.[cite: 1]
+- **Importância no sistema:** Sem ela, o cardápio não persistiria após fechar o programa; relaciona-se com Repositorio, ItemCardapio e PersistenciaException.
 
 ### PedidoRepositorio
 - **Pacote:** br.ufjf.dcc025.rufood.repositorio
@@ -179,27 +179,32 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 ### CardapioServico
 - **Pacote:** br.ufjf.dcc025.rufood.servico
 - **Para que serve:** Gerencia operações de cadastro, edição, remoção, disponibilidade, pratos do dia e seções dos itens do cardápio.
-- **Por que foi criada:** Atende aos requisitos de gerenciamento de cardápio, seções e pratos do dia do restaurante sem colocar regras na interface gráfica[cite: 1, 2].
+- **Por que foi criada:** Atende aos requisitos de gerenciamento de cardápio, seções e pratos do dia do restaurante sem colocar regras na interface gráfica.
 - **Importância no sistema:** Centraliza as regras de cardápio e validações de itens; relaciona-se com ItemCardapio, ItemCardapioRepositorio, DadoInvalidoException e PersistenciaException.
 
 ### CupomServico
 - **Pacote:** br.ufjf.dcc025.rufood.servico
 - **Para que serve:** Gerencia a criação, consulta, validação e cálculo de desconto de cupons vinculados a restaurantes.
-- **Por que foi criada:** Atende à exigência de criar cupons e validá-los por restaurante emissor e data de validade[cite: 1, 2].
+- **Por que foi criada:** Atende à exigência de criar cupons e validá-los por restaurante emissor e data de validade.
 - **Importância no sistema:** Garante que apenas cupons válidos do restaurante sejam aplicados e calculados corretamente; relaciona-se com Cupom, TipoDesconto, CupomRepositorio, CupomInvalidoException, DadoInvalidoException e PersistenciaException.
 
 ### PedidoRestauranteServico
 - **Pacote:** br.ufjf.dcc025.rufood.servico
 - **Para que serve:** Gerencia a consulta de pedidos recebidos pelo restaurante, aceite, recusa com estorno e avanço de situação dentro da sequência permitida.
-- **Por que foi criada:** Atende aos requisitos de gestão de pedidos recebidos, priorização de ações pendentes, estorno na recusa e bloqueio de transições inválidas[cite: 1, 2].
-- **Importância no sistema:** Protege o ciclo de vida dos pedidos e a devolução de saldo ao cliente em caso de recusa; relaciona-se com Pedido, Cliente, SituacaoPedido, CupomServico, PedidoRepositorio, DadoInvalidoException, SituacaoInvalidaException e PersistenciaException[cite: 1].
+- **Por que foi criada:** Atende aos requisitos de gestão de pedidos recebidos, priorização de ações pendentes, estorno na recusa e bloqueio de transições inválidas.
+- **Importância no sistema:** Protege o ciclo de vida dos pedidos e a devolução de saldo ao cliente em caso de recusa; relaciona-se com Pedido, Cliente, SituacaoPedido, CupomServico, PedidoRepositorio, DadoInvalidoException, SituacaoInvalidaException e PersistenciaException.
 
 ### RestauranteServico
 - **Pacote:** br.ufjf.dcc025.rufood.servico
 - **Para que serve:** Gerencia cadastro, edição, remoção, configuração de funcionamento, contagem de pedidos em andamento e média de avaliações de restaurantes.
-- **Por que foi criada:** Atende aos requisitos de administração e configuração operacional do restaurante e cálculo de sua média avaliativa[cite: 1, 2].
-- **Importância no sistema:** Centraliza as regras do perfil Restaurante e integra dados de restaurantes, avaliações e pedidos em andamento; relaciona-se com Restaurante, Endereco, Avaliacao, SituacaoPedido, RestauranteRepositorio, PedidoRepositorio, DadoInvalidoException e PersistenciaException[cite: 1].
+- **Por que foi criada:** Atende aos requisitos de administração e configuração operacional do restaurante e cálculo de sua média avaliativa.
+- **Importância no sistema:** Centraliza as regras do perfil Restaurante e integra dados de restaurantes, avaliações e pedidos em andamento; relaciona-se com Restaurante, Endereco, Avaliacao, SituacaoPedido, RestauranteRepositorio, PedidoRepositorio, DadoInvalidoException e PersistenciaException.
 
+### TelaRestaurante
+- **Pacote:** br.ufjf.dcc025.rufood.gui
+- **Para que serve:** Fornece a interface gráfica Swing para o restaurante gerenciar pedidos recebidos, cardápio, cupons, funcionamento e dados da conta.
+- **Por que foi criada:** Atende aos requisitos de interação visual do perfil Restaurante sem regras de negócio nem acesso direto a arquivos na camada de interface.
+- **Importância no sistema:** Permite ao restaurante operar suas funcionalidades no sistema; relaciona-se com Restaurante, RestauranteServico, CardapioServico, CupomServico, PedidoRestauranteServico e exceções de RUFoodException.
 
 
 ## Conceitos de OO aplicados
