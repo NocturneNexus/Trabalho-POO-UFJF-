@@ -146,6 +146,35 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 - **Por que foi criada:** Atende à modelagem comum de usuários e à exigência de herança e classe abstrata para os perfis do sistema.
 - **Importância no sistema:** Sem ela, Cliente, Restaurante e Motoboy não compartilham base comum nem perfil polimórfico; relaciona-se com Endereco, Cliente, Restaurante, Motoboy e DadoInvalidoException.
 
+### CupomRepositorio
+- **Pacote:** br.ufjf.dcc025.rufood.repositorio
+- **Para que serve:** Gerencia a leitura e a escrita de cupons de desconto no arquivo dados/cupons.txt.
+- **Por que foi criada:** Atende à necessidade de persistir os cupons criados pelos restaurantes entre execuções do sistema.
+- **Importância no sistema:** Sem ela, cupons cadastrados seriam perdidos ao encerrar a aplicação; relaciona-se com Repositorio, Cupom, TipoDesconto e PersistenciaException.[cite: 1]
+
+### ItemCardapioRepositorio
+- **Pacote:** br.ufjf.dcc025.rufood.repositorio
+- **Para que serve:** Gerencia a leitura e a escrita de itens de cardápio no arquivo dados/itens.txt.
+- **Por que foi criada:** Atende à necessidade de salvar, consultar, editar e remover produtos do cardápio em arquivo texto.
+- **Importância no sistema:** Sem ela, o cardápio não persistiria após fechar o programa; relaciona-se com Repositorio, ItemCardapio e PersistenciaException.[cite: 1]
+
+### PedidoRepositorio
+- **Pacote:** br.ufjf.dcc025.rufood.repositorio
+- **Para que serve:** Gerencia a leitura e a escrita de pedidos no arquivo dados/pedidos.txt.
+- **Por que foi criada:** Atende à necessidade de manter os pedidos e suas situações salvos em arquivo entre execuções.
+- **Importância no sistema:** Sem ela, o histórico e o acompanhamento de pedidos seriam perdidos ao reiniciar o sistema; relaciona-se com Repositorio, Pedido e PersistenciaException.
+
+### Repositorio
+- **Pacote:** br.ufjf.dcc025.rufood.repositorio
+- **Para que serve:** Define o contrato genérico para operações de salvar, remover, listar e buscar entidades persistidas.
+- **Por que foi criada:** Atende à padronização de acesso a dados entre os repositórios concretos do sistema.
+- **Importância no sistema:** Garante interface uniforme para manipulação de entidades persistentes; relaciona-se com os repositórios concretos e PersistenciaException.
+
+### RestauranteRepositorio
+- **Pacote:** br.ufjf.dcc025.rufood.repositorio
+- **Para que serve:** Gerencia a leitura e a escrita de restaurantes no arquivo dados/restaurantes.txt.
+- **Por que foi criada:** Atende à necessidade de persistir dados e configurações dos restaurantes em arquivo texto.
+- **Importância no sistema:** Sem ela, restaurantes cadastrados ou editados não seriam recuperados na próxima execução; relaciona-se com Repositorio, Restaurante, Endereco e PersistenciaException.
 
 
 
