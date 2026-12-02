@@ -94,9 +94,9 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 
 ### Cliente
 - **Pacote:** br.ufjf.dcc025.rufood.modelo
-- **Para que serve:** Representa o usuário comprador do sistema, com CPF e saldo disponível.
-- **Por que foi criada:** Atende ao perfil de Cliente e às regras de pagamento e saldo no aplicativo.
-- **Importância no sistema:** Sem ela, não há comprador identificado nem saldo para realizar ou estornar pedidos; relaciona-se com Usuario, Pedido e DadoInvalidoException.   
+- **Para que serve:** Representa o usuário comprador do sistema, com CPF validado e saldo disponível.
+- **Por que foi criada:** Atende ao perfil de Cliente e às regras de pagamento, validação de CPF e saldo no aplicativo.
+- **Importância no sistema:** Sem ela, não há comprador identificado nem saldo para realizar ou estornar pedidos; relaciona-se com Usuario, Pedido e DadoInvalidoException.
 
 ### Cupom
 - **Pacote:** br.ufjf.dcc025.rufood.modelo
@@ -124,8 +124,9 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 
 ### Motoboy
 - **Pacote:** br.ufjf.dcc025.rufood.modelo
-- **Para que serve:** Representa o usuário entregador, com CPF, disponibilidade, frete mínimo, volume máximo e avaliações.
-- **Por que foi criada:** Atende ao perfil de Motoboy e às preferências e avaliações de entrega.Importância no sistema: Sem ela, não há entidade para assumir e concluir entregas no pedido; relaciona-se com Usuario, Avaliavel, Avaliacao, Pedido e DadoInvalidoException.
+- **Para que serve:** Representa o usuário entregador, com CPF validado, disponibilidade, frete mínimo, volume máximo e avaliações.
+- **Por que foi criada:** Atende ao perfil de Motoboy e às preferências e avaliações de entrega.
+- **Importância no sistema:** Sem ela, não há entidade para assumir e concluir entregas no pedido; relaciona-se com Usuario, Avaliavel, Avaliacao, Pedido e DadoInvalidoException.
 
 ### Pedido
 - **Pacote:** br.ufjf.dcc025.rufood.modelo
@@ -135,7 +136,7 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 
 ### Restaurante
 - **Pacote:** br.ufjf.dcc025.rufood.modelo
-- **Para que serve:** Representa o estabelecimento vendedor, com CNPJ, tipo de comida, horário, status aberto/fechado, limite de pedidos, cardápio, cupons e avaliações.
+- **Para que serve:** Representa o estabelecimento vendedor, com CNPJ validado, tipo de comida, horário, status aberto/fechado, limite de pedidos, cardápio, cupons e avaliações.
 - **Por que foi criada:** Atende ao perfil de Restaurante e às regras de funcionamento, cardápio, cupons e avaliações.
 - **Importância no sistema:** Sem ela, não há estabelecimento para ofertar itens, criar cupons ou gerenciar pedidos recebidos; relaciona-se com Usuario, Avaliavel, ItemCardapio, Cupom, Avaliacao e DadoInvalidoException.
 

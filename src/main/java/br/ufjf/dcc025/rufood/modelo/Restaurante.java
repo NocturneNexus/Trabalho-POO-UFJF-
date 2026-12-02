@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.Objects;
 
 public class Restaurante extends Usuario implements Avaliavel {
+    private static final int[] PESOS_CNPJ_1 = {5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2};
+    private static final int[] PESOS_CNPJ_2 = {6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2};
+
     private String cnpj;
     private String tipoComida;
     private String horarioFuncionamento;
@@ -38,10 +41,10 @@ public class Restaurante extends Usuario implements Avaliavel {
     }
 
     public void setCnpj(String cnpj) throws DadoInvalidoException {
-        if (cnpj == null || cnpj.trim().isEmpty()) {
-            throw new DadoInvalidoException("O CNPJ e obrigatorio.");
+        if (!cnpjValido(cnpj)) {
+            throw new DadoInvalidoException("O CNPJ informado e invalido.");
         }
-        this.cnpj = cnpj.trim();
+        this.cnpj = cnpj.replaceAll("\\D", "");
     }
 
     public String getTipoComida() {
@@ -114,6 +117,32 @@ public class Restaurante extends Usuario implements Avaliavel {
             soma += avaliacao.getEstrelas();
         }
         return (double) soma / avaliacoes.size();
+    }
+
+    private boolean cnpjValido(String valor) {
+        if (valor == null) {
+            return false;
+        }
+        String digitos = valor.replaceAll("\\D", "");
+        if (digitos.length() != 14 || digitos.chars().distinct().count() == 1) {
+            return false;
+        }
+        int soma1 = 0;
+        for (int i = 0; i < 12; i++) {
+            soma1 += (digitos.charAt(i) - '0') * PESOS_CNPJ_1[i];
+        }
+        int resto1 = soma1 % 11;
+        int dv1 = (resto1 < 2) ? 0 : 11 - resto1;
+        if ((digitos.charAt(12) - '0') != dv1) {
+            return false;
+        }
+        int soma2 = 0;
+        for (int i = 0; i < 13; i++) {
+            soma2 += (digitos.charAt(i) - '0') * PESOS_CNPJ_2[i];
+        }
+        int resto2 = soma2 % 11;
+        int dv2 = (resto2 < 2) ? 0 : 11 - resto2;
+        return (digitos.charAt(13) - '0') == dv2;
     }
 
     @Override

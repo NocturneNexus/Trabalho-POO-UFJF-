@@ -24,10 +24,10 @@ public class Cliente extends Usuario {
     }
 
     public void setCpf(String cpf) throws DadoInvalidoException {
-        if (cpf == null || cpf.trim().isEmpty()) {
-            throw new DadoInvalidoException("O CPF e obrigatorio.");
+        if (!cpfValido(cpf)) {
+            throw new DadoInvalidoException("O CPF informado e invalido.");
         }
-        this.cpf = cpf.trim();
+        this.cpf = cpf.replaceAll("\\D", "");
     }
 
     public double getSaldo() {
@@ -39,6 +39,32 @@ public class Cliente extends Usuario {
             throw new DadoInvalidoException("O saldo nao pode ser negativo.");
         }
         this.saldo = saldo;
+    }
+
+    private boolean cpfValido(String valor) {
+        if (valor == null) {
+            return false;
+        }
+        String digitos = valor.replaceAll("\\D", "");
+        if (digitos.length() != 11 || digitos.chars().distinct().count() == 1) {
+            return false;
+        }
+        int soma1 = 0;
+        for (int i = 0; i < 9; i++) {
+            soma1 += (digitos.charAt(i) - '0') * (10 - i);
+        }
+        int resto1 = soma1 % 11;
+        int dv1 = (resto1 < 2) ? 0 : 11 - resto1;
+        if ((digitos.charAt(9) - '0') != dv1) {
+            return false;
+        }
+        int soma2 = 0;
+        for (int i = 0; i < 10; i++) {
+            soma2 += (digitos.charAt(i) - '0') * (11 - i);
+        }
+        int resto2 = soma2 % 11;
+        int dv2 = (resto2 < 2) ? 0 : 11 - resto2;
+        return (digitos.charAt(10) - '0') == dv2;
     }
 
     @Override
