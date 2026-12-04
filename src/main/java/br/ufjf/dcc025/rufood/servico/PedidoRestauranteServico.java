@@ -9,6 +9,7 @@ import br.ufjf.dcc025.rufood.modelo.Cliente;
 import br.ufjf.dcc025.rufood.modelo.Cupom;
 import br.ufjf.dcc025.rufood.modelo.ItemPedido;
 import br.ufjf.dcc025.rufood.modelo.Pedido;
+import br.ufjf.dcc025.rufood.repositorio.ClienteRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.PedidoRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.Repositorio;
 import java.util.ArrayList;
@@ -16,18 +17,25 @@ import java.util.List;
 
 public class PedidoRestauranteServico {
     private final Repositorio<Pedido> pedidoRepositorio;
+    private final Repositorio<Cliente> clienteRepositorio;
     private final CupomServico cupomServico;
 
     public PedidoRestauranteServico() throws DadoInvalidoException {
         this.pedidoRepositorio = new PedidoRepositorio();
+        this.clienteRepositorio = new ClienteRepositorio();
         this.cupomServico = new CupomServico();
     }
 
-    public PedidoRestauranteServico(Repositorio<Pedido> pedidoRepositorio, CupomServico cupomServico) throws DadoInvalidoException {
-        if (pedidoRepositorio == null || cupomServico == null) {
+    public PedidoRestauranteServico(
+            Repositorio<Pedido> pedidoRepositorio,
+            Repositorio<Cliente> clienteRepositorio,
+            CupomServico cupomServico
+    ) throws DadoInvalidoException {
+        if (pedidoRepositorio == null || clienteRepositorio == null || cupomServico == null) {
             throw new DadoInvalidoException("As dependencias do servico de pedidos sao obrigatorias.");
         }
         this.pedidoRepositorio = pedidoRepositorio;
+        this.clienteRepositorio = clienteRepositorio;
         this.cupomServico = cupomServico;
     }
 
@@ -67,11 +75,18 @@ public class PedidoRestauranteServico {
         if (pedido.getSituacao() != SituacaoPedido.AGUARDANDO_ACEITE) {
             throw new SituacaoInvalidaException("Apenas pedidos aguardando aceite podem ser recusados.");
         }
+        if (pedido.getCliente() == null || pedido.getCliente().getId() == null || pedido.getCliente().getId().trim().isEmpty()) {
+            throw new DadoInvalidoException("Cliente do pedido nao encontrado.");
+        }
+        Cliente cliente = clienteRepositorio.buscarPorId(pedido.getCliente().getId().trim());
+        if (cliente == null) {
+            throw new DadoInvalidoException("Cliente do pedido nao encontrado.");
+        }
         double valorEstorno = calcularValorTotalPedido(pedido);
-        Cliente cliente = pedido.getCliente();
-        if (cliente != null && valorEstorno > 0) {
+        if (valorEstorno > 0) {
             cliente.setSaldo(cliente.getSaldo() + valorEstorno);
         }
+        clienteRepositorio.salvar(cliente);
         pedido.setSituacao(SituacaoPedido.RECUSADO);
         pedidoRepositorio.salvar(pedido);
     }
