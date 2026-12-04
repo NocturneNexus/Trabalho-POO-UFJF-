@@ -34,7 +34,8 @@ public class CupomRepositorio implements Repositorio<Cupom> {
         List<Cupom> cupons = listarTodos();
         boolean atualizado = false;
         for (int i = 0; i < cupons.size(); i++) {
-            if (cupons.get(i).getCodigo().equalsIgnoreCase(entidade.getCodigo())) {
+            Cupom atual = cupons.get(i);
+            if (mesmoCupomNoRestaurante(atual, entidade.getCodigo(), entidade.getIdRestaurante())) {
                 cupons.set(i, entidade);
                 atualizado = true;
                 break;
@@ -96,6 +97,26 @@ public class CupomRepositorio implements Repositorio<Cupom> {
             }
         }
         return null;
+    }
+
+    public Cupom buscarPorCodigoERestaurante(String codigo, String idRestaurante) throws PersistenciaException {
+        if (codigo == null || codigo.trim().isEmpty() || idRestaurante == null || idRestaurante.trim().isEmpty()) {
+            return null;
+        }
+        List<Cupom> cupons = listarTodos();
+        for (Cupom cupom : cupons) {
+            if (mesmoCupomNoRestaurante(cupom, codigo.trim(), idRestaurante.trim())) {
+                return cupom;
+            }
+        }
+        return null;
+    }
+
+    private boolean mesmoCupomNoRestaurante(Cupom cupom, String codigo, String idRestaurante) {
+        if (cupom == null || cupom.getCodigo() == null || cupom.getIdRestaurante() == null || codigo == null || idRestaurante == null) {
+            return false;
+        }
+        return cupom.getCodigo().equalsIgnoreCase(codigo.trim()) && cupom.getIdRestaurante().equals(idRestaurante.trim());
     }
 
     private void escreverTodos(List<Cupom> cupons) throws PersistenciaException {

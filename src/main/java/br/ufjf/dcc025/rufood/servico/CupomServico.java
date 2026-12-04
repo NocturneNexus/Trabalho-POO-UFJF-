@@ -7,19 +7,18 @@ import br.ufjf.dcc025.rufood.excecao.DadoInvalidoException;
 import br.ufjf.dcc025.rufood.excecao.PersistenciaException;
 import br.ufjf.dcc025.rufood.modelo.Cupom;
 import br.ufjf.dcc025.rufood.repositorio.CupomRepositorio;
-import br.ufjf.dcc025.rufood.repositorio.Repositorio;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 public class CupomServico {
-    private final Repositorio<Cupom> cupomRepositorio;
+    private final CupomRepositorio cupomRepositorio;
 
     public CupomServico() {
         this.cupomRepositorio = new CupomRepositorio();
     }
 
-    public CupomServico(Repositorio<Cupom> cupomRepositorio) throws DadoInvalidoException {
+    public CupomServico(CupomRepositorio cupomRepositorio) throws DadoInvalidoException {
         if (cupomRepositorio == null) {
             throw new DadoInvalidoException("O repositorio de cupons e obrigatorio.");
         }
@@ -33,6 +32,10 @@ public class CupomServico {
             LocalDate validade,
             String idRestaurante
     ) throws DadoInvalidoException, PersistenciaException {
+        Cupom existente = cupomRepositorio.buscarPorCodigoERestaurante(codigo, idRestaurante);
+        if (existente != null) {
+            throw new DadoInvalidoException("Ja existe um cupom com este codigo.");
+        }
         Cupom cupom = new Cupom(codigo, tipo, valor, validade, idRestaurante);
         cupomRepositorio.salvar(cupom);
         return cupom;
@@ -60,12 +63,9 @@ public class CupomServico {
             throw new CupomInvalidoException("Restaurante do cupom nao informado.");
         }
         LocalDate referencia = (dataReferencia != null) ? dataReferencia : LocalDate.now();
-        Cupom cupom = cupomRepositorio.buscarPorId(codigo.trim());
+        Cupom cupom = cupomRepositorio.buscarPorCodigoERestaurante(codigo.trim(), idRestaurante.trim());
         if (cupom == null) {
-            throw new CupomInvalidoException("Cupom inexistente.");
-        }
-        if (!idRestaurante.trim().equals(cupom.getIdRestaurante())) {
-            throw new CupomInvalidoException("Este cupom nao pertence a este restaurante.");
+            throw new CupomInvalidoException("Cupom inexistente para este restaurante.");
         }
         if (cupom.getValidade().isBefore(referencia)) {
             throw new CupomInvalidoException("Cupom vencido.");

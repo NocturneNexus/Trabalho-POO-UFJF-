@@ -160,9 +160,9 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 
 ### CupomRepositorio
 - **Pacote:** br.ufjf.dcc025.rufood.repositorio
-- **Para que serve:** Gerencia a leitura e a escrita de cupons de desconto no arquivo dados/cupons.txt.
-- **Por que foi criada:** Atende à necessidade de persistir os cupons criados pelos restaurantes entre execuções do sistema.
-- **Importância no sistema:** Sem ela, cupons cadastrados seriam perdidos ao encerrar a aplicação; relaciona-se com Repositorio, Cupom, TipoDesconto e PersistenciaException.
+- **Para que serve:** Persiste, lista, busca e remove cupons em dados/cupons.txt, incluindo busca por codigo no escopo de um restaurante.
+- **Por que foi criada:** Garante isolamento de cupons entre restaurantes diferentes que utilizem o mesmo codigo.
+- **Importância no sistema:** Sem ela, cupons de restaurantes distintos se sobrescreveriam ou colidiriam na leitura e gravacao; relaciona-se com Cupom, TipoDesconto, DadoInvalidoException e PersistenciaException.
 
 ### ItemCardapioRepositorio
 - **Pacote:** br.ufjf.dcc025.rufood.repositorio
@@ -208,9 +208,9 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 
 ### CupomServico
 - **Pacote:** br.ufjf.dcc025.rufood.servico
-- **Para que serve:** Gerencia a criação, consulta, validação e cálculo de desconto de cupons vinculados a restaurantes.
-- **Por que foi criada:** Atende à exigência de criar cupons e validá-los por restaurante emissor e data de validade.
-- **Importância no sistema:** Garante que apenas cupons válidos do restaurante sejam aplicados e calculados corretamente; relaciona-se com Cupom, TipoDesconto, CupomRepositorio, CupomInvalidoException, DadoInvalidoException e PersistenciaException.
+- **Para que serve:** Gerencia criacao, listagem por restaurante, validacao de vigencia e calculo de desconto de cupons.
+- **Por que foi criada:** Centraliza as regras de negocio dos cupons por restaurante e evita codigo duplicado no mesmo estabelecimento.
+- **Importância no sistema:** Sem ela, criacao e validacao de cupons nao respeitariam o escopo de cada restaurante; relaciona-se com Cupom, TipoDesconto, CupomRepositorio, CupomInvalidoException, DadoInvalidoException e PersistenciaException.
 
 ### PedidoClienteServico
 - **Pacote:** br.ufjf.dcc025.rufood.servico
