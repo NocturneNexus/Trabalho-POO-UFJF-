@@ -117,6 +117,7 @@ public class ItemCardapioRepositorio implements Repositorio<ItemCardapio> {
 
     private String formatarLinha(ItemCardapio item) {
         return item.getId() + ";"
+                + item.getIdRestaurante() + ";"
                 + item.getNome() + ";"
                 + item.getDescricao() + ";"
                 + item.getPreco() + ";"
@@ -127,17 +128,18 @@ public class ItemCardapioRepositorio implements Repositorio<ItemCardapio> {
 
     private ItemCardapio parseLinha(String linha) throws DadoInvalidoException {
         String[] partes = linha.split(";", -1);
-        if (partes.length < 7) {
+        if (partes.length < 8) {
             throw new DadoInvalidoException("Linha de item de cardapio invalida.");
         }
         return new ItemCardapio(
                 partes[0],
                 partes[1],
                 partes[2],
-                Double.parseDouble(partes[3].trim()),
-                partes[4],
-                Boolean.parseBoolean(partes[5].trim()),
-                Boolean.parseBoolean(partes[6].trim())
+                partes[3],
+                Double.parseDouble(partes[4].trim()),
+                partes[5],
+                Boolean.parseBoolean(partes[6].trim()),
+                Boolean.parseBoolean(partes[7].trim())
         );
     }
 }

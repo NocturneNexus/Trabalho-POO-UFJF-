@@ -26,6 +26,7 @@ public class CardapioServico {
     }
 
     public ItemCardapio cadastrarItem(
+            String idRestaurante,
             String nome,
             String descricao,
             double preco,
@@ -33,12 +34,13 @@ public class CardapioServico {
             boolean disponivel,
             boolean pratoDoDia
     ) throws DadoInvalidoException, PersistenciaException {
-        ItemCardapio item = new ItemCardapio(null, nome, descricao, preco, secao, disponivel, pratoDoDia);
+        ItemCardapio item = new ItemCardapio(null, idRestaurante, nome, descricao, preco, secao, disponivel, pratoDoDia);
         itemRepositorio.salvar(item);
         return item;
     }
 
     public void editarItem(
+            String idRestaurante,
             String idItem,
             String nome,
             String descricao,
@@ -47,7 +49,7 @@ public class CardapioServico {
             boolean disponivel,
             boolean pratoDoDia
     ) throws DadoInvalidoException, PersistenciaException {
-        ItemCardapio item = buscarItemObrigatorio(idItem);
+        ItemCardapio item = buscarItemDoRestaurante(idRestaurante, idItem);
         item.setNome(nome);
         item.setDescricao(descricao);
         item.setPreco(preco);
@@ -57,31 +59,39 @@ public class CardapioServico {
         itemRepositorio.salvar(item);
     }
 
-    public void removerItem(String idItem) throws DadoInvalidoException, PersistenciaException {
-        buscarItemObrigatorio(idItem);
+    public void removerItem(String idRestaurante, String idItem) throws DadoInvalidoException, PersistenciaException {
+        buscarItemDoRestaurante(idRestaurante, idItem);
         itemRepositorio.remover(idItem.trim());
     }
 
-    public void alterarDisponibilidade(String idItem, boolean disponivel) throws DadoInvalidoException, PersistenciaException {
-        ItemCardapio item = buscarItemObrigatorio(idItem);
+    public void alterarDisponibilidade(String idRestaurante, String idItem, boolean disponivel) throws DadoInvalidoException, PersistenciaException {
+        ItemCardapio item = buscarItemDoRestaurante(idRestaurante, idItem);
         item.setDisponivel(disponivel);
         itemRepositorio.salvar(item);
     }
 
-    public void marcarPratoDoDia(String idItem, boolean pratoDoDia) throws DadoInvalidoException, PersistenciaException {
-        ItemCardapio item = buscarItemObrigatorio(idItem);
+    public void marcarPratoDoDia(String idRestaurante, String idItem, boolean pratoDoDia) throws DadoInvalidoException, PersistenciaException {
+        ItemCardapio item = buscarItemDoRestaurante(idRestaurante, idItem);
         item.setPratoDoDia(pratoDoDia);
         itemRepositorio.salvar(item);
     }
 
-    public List<ItemCardapio> listarItens() throws PersistenciaException {
-        return itemRepositorio.listarTodos();
+    public List<ItemCardapio> listarItens(String idRestaurante) throws DadoInvalidoException, PersistenciaException {
+        String idLimpo = validarIdRestaurante(idRestaurante);
+        List<ItemCardapio> todos = itemRepositorio.listarTodos();
+        List<ItemCardapio> doRestaurante = new ArrayList<>();
+        for (ItemCardapio item : todos) {
+            if (idLimpo.equals(item.getIdRestaurante())) {
+                doRestaurante.add(item);
+            }
+        }
+        return doRestaurante;
     }
 
-    public List<ItemCardapio> listarPratosDoDia() throws PersistenciaException {
-        List<ItemCardapio> todos = itemRepositorio.listarTodos();
+    public List<ItemCardapio> listarPratosDoDia(String idRestaurante) throws DadoInvalidoException, PersistenciaException {
+        List<ItemCardapio> itensRestaurante = listarItens(idRestaurante);
         List<ItemCardapio> destaque = new ArrayList<>();
-        for (ItemCardapio item : todos) {
+        for (ItemCardapio item : itensRestaurante) {
             if (item.isPratoDoDia()) {
                 destaque.add(item);
             }
@@ -89,16 +99,17 @@ public class CardapioServico {
         return destaque;
     }
 
-    public Map<String, List<ItemCardapio>> organizarPorSecao() throws PersistenciaException {
-        List<ItemCardapio> todos = itemRepositorio.listarTodos();
+    public Map<String, List<ItemCardapio>> organizarPorSecao(String idRestaurante) throws DadoInvalidoException, PersistenciaException {
+        List<ItemCardapio> itensRestaurante = listarItens(idRestaurante);
         Map<String, List<ItemCardapio>> secoes = new LinkedHashMap<>();
-        for (ItemCardapio item : todos) {
+        for (ItemCardapio item : itensRestaurante) {
             secoes.computeIfAbsent(item.getSecao(), chave -> new ArrayList<>()).add(item);
         }
         return secoes;
     }
 
-    private ItemCardapio buscarItemObrigatorio(String idItem) throws DadoInvalidoException, PersistenciaException {
+    private ItemCardapio buscarItemDoRestaurante(String idRestaurante, String idItem) throws DadoInvalidoException, PersistenciaException {
+        String idRestauranteLimpo = validarIdRestaurante(idRestaurante);
         if (idItem == null || idItem.trim().isEmpty()) {
             throw new DadoInvalidoException("O identificador do item e obrigatorio.");
         }
@@ -106,6 +117,16 @@ public class CardapioServico {
         if (item == null) {
             throw new DadoInvalidoException("Item do cardapio nao encontrado.");
         }
+        if (!idRestauranteLimpo.equals(item.getIdRestaurante())) {
+            throw new DadoInvalidoException("Este item nao pertence a este restaurante.");
+        }
         return item;
+    }
+
+    private String validarIdRestaurante(String idRestaurante) throws DadoInvalidoException {
+        if (idRestaurante == null || idRestaurante.trim().isEmpty()) {
+            throw new DadoInvalidoException("O identificador do restaurante e obrigatorio.");
+        }
+        return idRestaurante.trim();
     }
 }

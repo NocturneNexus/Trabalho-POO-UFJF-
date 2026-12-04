@@ -448,7 +448,7 @@ public class TelaRestaurante extends JFrame {
     private void atualizarTabelaCardapio() {
         modeloTabelaCardapio.setRowCount(0);
         try {
-            List<ItemCardapio> itens = cardapioServico.listarItens();
+            List<ItemCardapio> itens = cardapioServico.listarItens(restaurante.getId());
             for (ItemCardapio item : itens) {
                 modeloTabelaCardapio.addRow(new Object[]{
                     item.getId(),
@@ -460,7 +460,7 @@ public class TelaRestaurante extends JFrame {
                     item.isPratoDoDia() ? "Sim" : "Nao"
                 });
             }
-        } catch (PersistenciaException e) {
+        } catch (DadoInvalidoException | PersistenciaException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -482,6 +482,7 @@ public class TelaRestaurante extends JFrame {
         try {
             double preco = Double.parseDouble(campoPrecoItem.getText().trim().replace(",", "."));
             cardapioServico.cadastrarItem(
+                    restaurante.getId(),
                     campoNomeItem.getText(),
                     campoDescricaoItem.getText(),
                     preco,
@@ -509,6 +510,7 @@ public class TelaRestaurante extends JFrame {
         try {
             double preco = Double.parseDouble(campoPrecoItem.getText().trim().replace(",", "."));
             cardapioServico.editarItem(
+                    restaurante.getId(),
                     idItem,
                     campoNomeItem.getText(),
                     campoDescricaoItem.getText(),
@@ -534,7 +536,7 @@ public class TelaRestaurante extends JFrame {
         }
         String idItem = String.valueOf(modeloTabelaCardapio.getValueAt(linha, 0));
         try {
-            cardapioServico.removerItem(idItem);
+            cardapioServico.removerItem(restaurante.getId(), idItem);
             limparFormularioItem();
             atualizarTabelaCardapio();
             JOptionPane.showMessageDialog(this, "Item removido do cardapio.");
@@ -552,7 +554,7 @@ public class TelaRestaurante extends JFrame {
         String idItem = String.valueOf(modeloTabelaCardapio.getValueAt(linha, 0));
         boolean atual = "Sim".equals(modeloTabelaCardapio.getValueAt(linha, 5));
         try {
-            cardapioServico.alterarDisponibilidade(idItem, !atual);
+            cardapioServico.alterarDisponibilidade(restaurante.getId(), idItem, !atual);
             atualizarTabelaCardapio();
         } catch (DadoInvalidoException | PersistenciaException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
@@ -568,7 +570,7 @@ public class TelaRestaurante extends JFrame {
         String idItem = String.valueOf(modeloTabelaCardapio.getValueAt(linha, 0));
         boolean atual = "Sim".equals(modeloTabelaCardapio.getValueAt(linha, 6));
         try {
-            cardapioServico.marcarPratoDoDia(idItem, !atual);
+            cardapioServico.marcarPratoDoDia(restaurante.getId(), idItem, !atual);
             atualizarTabelaCardapio();
         } catch (DadoInvalidoException | PersistenciaException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);

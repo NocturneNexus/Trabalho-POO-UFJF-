@@ -7,6 +7,7 @@ import java.util.UUID;
 
 public class ItemCardapio {
     private String id;
+    private String idRestaurante;
     private String nome;
     private String descricao;
     private double preco;
@@ -14,12 +15,16 @@ public class ItemCardapio {
     private boolean disponivel;
     private boolean pratoDoDia;
 
-    public ItemCardapio(String id, String nome, String descricao, double preco, String secao, boolean disponivel, boolean pratoDoDia) throws DadoInvalidoException {
+    public ItemCardapio(String id, String idRestaurante, String nome, String descricao, double preco, String secao, boolean disponivel, boolean pratoDoDia) throws DadoInvalidoException {
         if (id == null || id.trim().isEmpty()) {
             this.id = UUID.randomUUID().toString();
         } else {
             this.id = id.trim();
         }
+        if (idRestaurante == null || idRestaurante.trim().isEmpty()) {
+            throw new DadoInvalidoException("O restaurante do item e obrigatorio.");
+        }
+        this.idRestaurante = idRestaurante.trim();
         setNome(nome);
         setDescricao(descricao);
         setPreco(preco);
@@ -30,6 +35,10 @@ public class ItemCardapio {
 
     public String getId() {
         return id;
+    }
+
+    public String getIdRestaurante() {
+        return idRestaurante;
     }
 
     public String getNome() {

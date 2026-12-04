@@ -255,7 +255,7 @@ public class PedidoRepositorio implements Repositorio<Pedido> {
                     throw new DadoInvalidoException("Item de pedido invalido.");
                 }
                 ItemCardapio ic = new ItemCardapio(
-                        campos[0], campos[1], campos[2],
+                        campos[0], partes[10], campos[1], campos[2],
                         Double.parseDouble(campos[3].trim()),
                         campos[4],
                         Boolean.parseBoolean(campos[5].trim()),
