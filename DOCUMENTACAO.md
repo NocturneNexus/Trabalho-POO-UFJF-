@@ -234,11 +234,11 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 - **Pacote:** br.ufjf.dcc025.rufood.servico
 - **Para que serve:** Autentica o usuário pelo e-mail e senha, identificando se ele é Cliente, Restaurante ou Motoboy, e gerencia o cadastro, a edição e a remoção da conta do Cliente, garantindo que cada e-mail pertença a uma única conta.
 - **Por que foi criada:** Atende aos requisitos de acesso dos três perfis ao sistema e de criação, edição e remoção de conta pelo próprio usuário.
-- **Importância no sistema:** Sem ela, ninguém entra no sistema e duas contas poderiam ter o mesmo e-mail, tornando o login ambíguo; relaciona-se com Usuario, Cliente, Restaurante, Endereco, ClienteRepositorio, RestauranteRepositorio, RestauranteServico, DadoInvalidoException e PersistenciaException.
+- **Importância no sistema:** Sem ela, ninguém entra no sistema e duas contas poderiam ter o mesmo e-mail, tornando o login ambíguo; relaciona-se com Usuario, Cliente, Restaurante, Motoboy, Endereco, ClienteRepositorio, RestauranteRepositorio, MotoboyRepositorio, RestauranteServico, MotoboyServico, DadoInvalidoException e PersistenciaException.
 
 ### TelaCadastroUsuario
 - **Pacote:** br.ufjf.dcc025.rufood.gui
-- **Para que serve:** Tela de criação de conta, com uma aba para Cliente e outra para Restaurante, que envia os dados ao UsuarioServico e mostra em JOptionPane o motivo de qualquer recusa.
+- **Para que serve:** Tela de criação de conta, com uma aba para Cliente, uma para Restaurante e uma para Motoboy, que envia os dados ao UsuarioServico e mostra em JOptionPane o motivo de qualquer recusa.
 - **Por que foi criada:** Atende ao requisito de cada usuário criar a sua conta no sistema.
 - **Importância no sistema:** É por ela que os usuários passam a existir; relaciona-se com UsuarioServico, Endereco, DadoInvalidoException e PersistenciaException.
 
@@ -252,7 +252,7 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 - **Pacote:** br.ufjf.dcc025.rufood.gui
 - **Para que serve:** Primeira tela do sistema: recebe e-mail e senha, autentica pelo UsuarioServico e abre a tela correspondente ao perfil do usuário; também abre a tela de criação de conta.
 - **Por que foi criada:** Atende ao requisito de os três perfis acessarem o sistema, cada um com as suas funcionalidades.
-- **Importância no sistema:** É a porta de entrada da interface; usa o polimorfismo de Usuario (getPerfil) para decidir qual tela abrir; relaciona-se com UsuarioServico, Usuario, Cliente, Restaurante, TelaCliente, TelaRestaurante e TelaCadastroUsuario.
+- **Importância no sistema:** É a porta de entrada da interface; usa o polimorfismo de Usuario (getPerfil) para decidir qual tela abrir; relaciona-se com UsuarioServico, Usuario, Cliente, Restaurante, Motoboy, TelaCliente, TelaRestaurante, TelaMotoboy e TelaCadastroUsuario.
 
 ### TelaRestaurante
 - **Pacote:** br.ufjf.dcc025.rufood.gui

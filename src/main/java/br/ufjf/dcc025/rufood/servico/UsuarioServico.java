@@ -5,9 +5,11 @@ import br.ufjf.dcc025.rufood.excecao.DadoInvalidoException;
 import br.ufjf.dcc025.rufood.excecao.PersistenciaException;
 import br.ufjf.dcc025.rufood.modelo.Cliente;
 import br.ufjf.dcc025.rufood.modelo.Endereco;
+import br.ufjf.dcc025.rufood.modelo.Motoboy;
 import br.ufjf.dcc025.rufood.modelo.Restaurante;
 import br.ufjf.dcc025.rufood.modelo.Usuario;
 import br.ufjf.dcc025.rufood.repositorio.ClienteRepositorio;
+import br.ufjf.dcc025.rufood.repositorio.MotoboyRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.Repositorio;
 import br.ufjf.dcc025.rufood.repositorio.RestauranteRepositorio;
 import java.util.ArrayList;
@@ -16,12 +18,16 @@ import java.util.List;
 public class UsuarioServico {
     private final Repositorio<Cliente> clienteRepositorio;
     private final Repositorio<Restaurante> restauranteRepositorio;
+    private final Repositorio<Motoboy> motoboyRepositorio;
     private final RestauranteServico restauranteServico;
+    private final MotoboyServico motoboyServico;
 
     public UsuarioServico() {
         this.clienteRepositorio = new ClienteRepositorio();
         this.restauranteRepositorio = new RestauranteRepositorio();
+        this.motoboyRepositorio = new MotoboyRepositorio();
         this.restauranteServico = new RestauranteServico();
+        this.motoboyServico = new MotoboyServico();
     }
 
     public Usuario autenticar(String email, String senha) throws DadoInvalidoException, PersistenciaException {
@@ -65,6 +71,21 @@ public class UsuarioServico {
                 nome, email, senha, endereco, cnpj, tipoComida, horarioFuncionamento, aberto, limitePedidos);
     }
 
+    public Motoboy cadastrarMotoboy(
+            String nome,
+            String email,
+            String senha,
+            Endereco endereco,
+            String cpf,
+            boolean disponivel,
+            double freteMinimo,
+            int volumeMaximo
+    ) throws DadoInvalidoException, PersistenciaException {
+        verificarEmailDisponivel(email, null);
+        return motoboyServico.cadastrarMotoboy(
+                nome, email, senha, endereco, cpf, disponivel, freteMinimo, volumeMaximo);
+    }
+
     public Cliente editarCliente(
             String idCliente,
             String nome,
@@ -104,6 +125,7 @@ public class UsuarioServico {
         List<Usuario> usuarios = new ArrayList<>();
         usuarios.addAll(clienteRepositorio.listarTodos());
         usuarios.addAll(restauranteRepositorio.listarTodos());
+        usuarios.addAll(motoboyRepositorio.listarTodos());
         return usuarios;
     }
 
