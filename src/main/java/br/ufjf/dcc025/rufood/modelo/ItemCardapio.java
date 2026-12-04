@@ -2,6 +2,8 @@
 package br.ufjf.dcc025.rufood.modelo;
 
 import br.ufjf.dcc025.rufood.excecao.DadoInvalidoException;
+import java.util.Objects;
+import java.util.UUID;
 
 public class ItemCardapio {
     private String id;
@@ -13,30 +15,19 @@ public class ItemCardapio {
     private boolean disponivel;
     private boolean pratoDoDia;
 
-    public ItemCardapio(
-            String id,
-            String idRestaurante,
-            String nome,
-            String descricao,
-            double preco,
-            String secao,
-            boolean disponivel,
-            boolean pratoDoDia
-    ) throws DadoInvalidoException {
+    public ItemCardapio(String id, String idRestaurante, String nome, String descricao, double preco, String secao, boolean disponivel, boolean pratoDoDia) throws DadoInvalidoException {
         if (id == null || id.trim().isEmpty()) {
-            throw new DadoInvalidoException("O identificador do item e obrigatorio.");
+            this.id = UUID.randomUUID().toString();
+        } else {
+            this.id = id.trim();
         }
         if (idRestaurante == null || idRestaurante.trim().isEmpty()) {
             throw new DadoInvalidoException("O restaurante do item e obrigatorio.");
         }
-        if (preco < 0) {
-            throw new DadoInvalidoException("O preco do item nao pode ser negativo.");
-        }
-        this.id = id.trim();
         this.idRestaurante = idRestaurante.trim();
         setNome(nome);
         setDescricao(descricao);
-        this.preco = preco;
+        setPreco(preco);
         setSecao(secao);
         this.disponivel = disponivel;
         this.pratoDoDia = pratoDoDia;
@@ -62,8 +53,8 @@ public class ItemCardapio {
 
     public void setNome(String nome) throws DadoInvalidoException {
         validarTextoSemSeparadores(nome);
-        if (nome == null || nome.trim().isEmpty()) {
-            throw new DadoInvalidoException("O nome do item e obrigatorio.");
+        if (nome == null || nome.trim().length() <= 1) {
+            throw new DadoInvalidoException("O nome do item deve ter mais de um caractere.");
         }
         this.nome = nome.trim();
     }
@@ -74,7 +65,10 @@ public class ItemCardapio {
 
     public void setDescricao(String descricao) throws DadoInvalidoException {
         validarTextoSemSeparadores(descricao);
-        this.descricao = (descricao == null) ? "" : descricao.trim();
+        if (descricao == null || descricao.trim().isEmpty()) {
+            throw new DadoInvalidoException("A descricao do item e obrigatoria.");
+        }
+        this.descricao = descricao.trim();
     }
 
     public double getPreco() {
@@ -82,8 +76,8 @@ public class ItemCardapio {
     }
 
     public void setPreco(double preco) throws DadoInvalidoException {
-        if (preco < 0) {
-            throw new DadoInvalidoException("O preco do item nao pode ser negativo.");
+        if (preco <= 0) {
+            throw new DadoInvalidoException("O preco do item deve ser positivo.");
         }
         this.preco = preco;
     }
@@ -114,5 +108,26 @@ public class ItemCardapio {
 
     public void setPratoDoDia(boolean pratoDoDia) {
         this.pratoDoDia = pratoDoDia;
+    }
+
+    @Override
+    public String toString() {
+        return nome + " - R$ " + String.format("%.2f", preco);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof ItemCardapio outro)) {
+            return false;
+        }
+        return Objects.equals(id, outro.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 }

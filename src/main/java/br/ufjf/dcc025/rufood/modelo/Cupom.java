@@ -12,13 +12,7 @@ public class Cupom {
     private LocalDate validade;
     private String idRestaurante;
 
-    public Cupom(
-            String codigo,
-            TipoDesconto tipo,
-            double valor,
-            LocalDate validade,
-            String idRestaurante
-    ) throws DadoInvalidoException {
+    public Cupom(String codigo, TipoDesconto tipo, double valor, LocalDate validade, String idRestaurante) throws DadoInvalidoException {
         if (codigo != null && (codigo.contains(";") || codigo.contains(",") || codigo.contains("|"))) {
             throw new DadoInvalidoException("O texto nao pode conter ; , ou |.");
         }
@@ -29,10 +23,13 @@ public class Cupom {
             throw new DadoInvalidoException("O tipo de desconto e obrigatorio.");
         }
         if (valor <= 0) {
-            throw new DadoInvalidoException("O valor do cupom deve ser maior que zero.");
+            throw new DadoInvalidoException("O valor do desconto deve ser positivo.");
+        }
+        if (tipo == TipoDesconto.PERCENTUAL && valor > 100) {
+            throw new DadoInvalidoException("O percentual de desconto nao pode ser maior que 100.");
         }
         if (validade == null) {
-            throw new DadoInvalidoException("A data de validade e obrigatoria.");
+            throw new DadoInvalidoException("A validade do cupom e obrigatoria.");
         }
         if (idRestaurante == null || idRestaurante.trim().isEmpty()) {
             throw new DadoInvalidoException("O restaurante do cupom e obrigatorio.");
@@ -62,5 +59,10 @@ public class Cupom {
 
     public String getIdRestaurante() {
         return idRestaurante;
+    }
+
+    @Override
+    public String toString() {
+        return codigo + " (" + tipo + " " + valor + ")";
     }
 }
