@@ -220,9 +220,9 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 
 ### PedidoRestauranteServico
 - **Pacote:** br.ufjf.dcc025.rufood.servico
-- **Para que serve:** Gerencia a consulta de pedidos recebidos pelo restaurante, aceite, recusa com estorno e avanço de situação dentro da sequência permitida.
-- **Por que foi criada:** Atende aos requisitos de gestão de pedidos recebidos, priorização de ações pendentes, estorno na recusa e bloqueio de transições inválidas.
-- **Importância no sistema:** Protege o ciclo de vida dos pedidos e a devolução de saldo ao cliente em caso de recusa; relaciona-se com Pedido, Cliente, SituacaoPedido, CupomServico, PedidoRepositorio, DadoInvalidoException, SituacaoInvalidaException e PersistenciaException.
+- **Para que serve:** Gerencia a listagem priorizada, aceite, recusa com estorno e avanco de situacao dos pedidos recebidos pelo restaurante, alem do calculo do valor total do pedido.
+- **Por que foi criada:** Atende aos requisitos de gerenciamento de pedidos do restaurante, transicoes validas de estado, notificacao por prioridade e devolucao de saldo em caso de recusa.
+- **Importância no sistema:** Sem ela, o restaurante nao consegue aceitar ou recusar pedidos nem estornar o valor ao saldo persistido do cliente; relaciona-se com Pedido, Cliente, SituacaoPedido, CupomServico, Repositorio Pedido e Repositorio Cliente.
 
 ### RestauranteServico
 - **Pacote:** br.ufjf.dcc025.rufood.servico
