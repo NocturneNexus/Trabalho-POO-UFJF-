@@ -1,4 +1,4 @@
-/* Autor - Estêvão Incerti Almeida - 202565027AC */
+/* Estêvão Incerti Almeida - 202565027AC */
 package br.ufjf.dcc025.rufood.excecao;
 
 public class DadoInvalidoException extends RUFoodException {
