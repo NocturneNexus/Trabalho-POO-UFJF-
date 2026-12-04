@@ -1,4 +1,4 @@
-/* Autor - Lucas Cioletti - 202365103AB */
+/* Lucas Cioletti - 202365103AB */
 package br.ufjf.dcc025.rufood.servico;
 
 import br.ufjf.dcc025.rufood.enums.SituacaoPedido;

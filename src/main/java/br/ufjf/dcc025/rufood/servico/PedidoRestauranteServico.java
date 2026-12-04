@@ -96,6 +96,9 @@ public class PedidoRestauranteServico {
         if (pedido.getSituacao() != SituacaoPedido.EM_PREPARO) {
             throw new SituacaoInvalidaException("Apenas pedidos em preparo podem sair para entrega.");
         }
+        if (pedido.getMotoboy() == null) {
+            throw new SituacaoInvalidaException("O pedido ainda nao tem motoboy.");
+        }
         pedido.setSituacao(SituacaoPedido.EM_ENTREGA);
         pedidoRepositorio.salvar(pedido);
     }
@@ -112,6 +115,9 @@ public class PedidoRestauranteServico {
             recusarPedido(idPedido);
             return;
         } else if (atual == SituacaoPedido.EM_PREPARO && novaSituacao == SituacaoPedido.EM_ENTREGA) {
+            if (pedido.getMotoboy() == null) {
+                throw new SituacaoInvalidaException("O pedido ainda nao tem motoboy.");
+            }
             pedido.setSituacao(SituacaoPedido.EM_ENTREGA);
         } else {
             throw new SituacaoInvalidaException("Transicao de situacao nao permitida para o restaurante.");

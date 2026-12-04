@@ -5,9 +5,11 @@ import br.ufjf.dcc025.rufood.enums.SituacaoPedido;
 import br.ufjf.dcc025.rufood.excecao.DadoInvalidoException;
 import br.ufjf.dcc025.rufood.excecao.PersistenciaException;
 import br.ufjf.dcc025.rufood.modelo.Avaliacao;
+import br.ufjf.dcc025.rufood.modelo.Cliente;
 import br.ufjf.dcc025.rufood.modelo.Endereco;
 import br.ufjf.dcc025.rufood.modelo.Pedido;
 import br.ufjf.dcc025.rufood.modelo.Restaurante;
+import br.ufjf.dcc025.rufood.repositorio.ClienteRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.PedidoRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.Repositorio;
 import br.ufjf.dcc025.rufood.repositorio.RestauranteRepositorio;
@@ -16,10 +18,12 @@ import java.util.List;
 public class RestauranteServico {
     private final Repositorio<Restaurante> restauranteRepositorio;
     private final Repositorio<Pedido> pedidoRepositorio;
+    private final Repositorio<Cliente> clienteRepositorio;
 
     public RestauranteServico() {
         this.restauranteRepositorio = new RestauranteRepositorio();
         this.pedidoRepositorio = new PedidoRepositorio();
+        this.clienteRepositorio = new ClienteRepositorio();
     }
 
     public RestauranteServico(Repositorio<Restaurante> restauranteRepositorio, Repositorio<Pedido> pedidoRepositorio) throws DadoInvalidoException {
@@ -28,6 +32,20 @@ public class RestauranteServico {
         }
         this.restauranteRepositorio = restauranteRepositorio;
         this.pedidoRepositorio = pedidoRepositorio;
+        this.clienteRepositorio = new ClienteRepositorio();
+    }
+
+    public RestauranteServico(
+            Repositorio<Restaurante> restauranteRepositorio,
+            Repositorio<Pedido> pedidoRepositorio,
+            Repositorio<Cliente> clienteRepositorio
+    ) throws DadoInvalidoException {
+        if (restauranteRepositorio == null || pedidoRepositorio == null || clienteRepositorio == null) {
+            throw new DadoInvalidoException("Os repositorios sao obrigatorios.");
+        }
+        this.restauranteRepositorio = restauranteRepositorio;
+        this.pedidoRepositorio = pedidoRepositorio;
+        this.clienteRepositorio = clienteRepositorio;
     }
 
     public Restaurante cadastrarRestaurante(
@@ -70,6 +88,7 @@ public class RestauranteServico {
             int limitePedidos
     ) throws DadoInvalidoException, PersistenciaException {
         Restaurante restaurante = buscarRestauranteObrigatorio(idRestaurante);
+        verificarEmailDisponivel(email, restaurante.getId());
         restaurante.setNome(nome);
         restaurante.setEmail(email);
         restaurante.setSenha(senha);
@@ -136,6 +155,25 @@ public class RestauranteServico {
             }
         }
         return restaurante.getMediaAvaliacoes();
+    }
+
+    private void verificarEmailDisponivel(String email, String idRestauranteAtual) throws DadoInvalidoException, PersistenciaException {
+        if (email == null || email.trim().isEmpty()) {
+            throw new DadoInvalidoException("O e-mail e obrigatorio.");
+        }
+        String emailNormalizado = email.trim();
+        for (Restaurante outroRestaurante : restauranteRepositorio.listarTodos()) {
+            if (outroRestaurante.getEmail() != null
+                    && outroRestaurante.getEmail().equalsIgnoreCase(emailNormalizado)
+                    && !outroRestaurante.getId().equals(idRestauranteAtual)) {
+                throw new DadoInvalidoException("Este e-mail ja esta cadastrado.");
+            }
+        }
+        for (Cliente cliente : clienteRepositorio.listarTodos()) {
+            if (cliente.getEmail() != null && cliente.getEmail().equalsIgnoreCase(emailNormalizado)) {
+                throw new DadoInvalidoException("Este e-mail ja esta cadastrado.");
+            }
+        }
     }
 
     private Restaurante buscarRestauranteObrigatorio(String idRestaurante) throws DadoInvalidoException, PersistenciaException {
