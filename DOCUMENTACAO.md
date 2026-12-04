@@ -100,9 +100,9 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 
 ### Cupom
 - **Pacote:** br.ufjf.dcc025.rufood.modelo
-- **Para que serve:** Representa um cupom de desconto vinculado a um restaurante, com tipo, valor e data de validade.
-- **Por que foi criada:** Atende ao requisito de criação de cupons pelo restaurante e aplicação restrita ao emissor e ao prazo válido.
-- **Importância no sistema:** Sem ela, não é possível representar ou validar descontos em pedidos; relaciona-se com TipoDesconto, Restaurante, Pedido e DadoInvalidoException.   
+- **Para que serve:** Representa um cupom promocional vinculado a um restaurante, com codigo, tipo de desconto, valor e validade.
+- **Por que foi criada:** Modela regras de desconto por restaurante evitando caracteres separadores no codigo.
+- **Importância no sistema:** Permite aplicar descontos validos aos pedidos conforme as regras de cada restaurante; relaciona-se com TipoDesconto, Restaurante e DadoInvalidoException.
 
 ### Endereco
 - **Pacote:** br.ufjf.dcc025.rufood.modelo
@@ -112,9 +112,9 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 
 ### ItemCardapio
 - **Pacote:** br.ufjf.dcc025.rufood.modelo
-- **Para que serve:** Representa um produto do cardapio vinculado a um restaurante, com nome, descricao, preco, secao, disponibilidade e indicacao de prato do dia.
-- **Por que foi criada:** Atende a necessidade de modelar os itens vendidos no sistema e identificar a qual restaurante cada item pertence.
-- **Importância no sistema:** Sem ela, nao ha como representar produtos nos cardapios nem nos pedidos; relaciona-se com ItemPedido, ItemCardapioRepositorio, PedidoRepositorio e CardapioServico.
+- **Para que serve:** Representa um item do cardapio de um restaurante, com preco, secao, disponibilidade, destaque de prato do dia e vinculo ao restaurante.
+- **Por que foi criada:** Modela os produtos ofertados pelo restaurante e impede caracteres separadores invalidos nos campos de texto.
+- **Importância no sistema:** Base para composicao do cardapio e dos itens de pedido; relaciona-se com Restaurante, ItemPedido e DadoInvalidoException.
 
 ### ItemPedido
 - **Pacote:** br.ufjf.dcc025.rufood.modelo
@@ -136,9 +136,9 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 
 ### Restaurante
 - **Pacote:** br.ufjf.dcc025.rufood.modelo
-- **Para que serve:** Representa o estabelecimento vendedor, com CNPJ validado, tipo de comida, horário, status aberto/fechado, limite de pedidos, cardápio, cupons e avaliações.
-- **Por que foi criada:** Atende ao perfil de Restaurante e às regras de funcionamento, cardápio, cupons e avaliações.
-- **Importância no sistema:** Sem ela, não há estabelecimento para ofertar itens, criar cupons ou gerenciar pedidos recebidos; relaciona-se com Usuario, Avaliavel, ItemCardapio, Cupom, Avaliacao e DadoInvalidoException.
+- **Para que serve:** Representa o estabelecimento parceiro estendendo Usuario e implementando Avaliavel, com CNPJ, tipo de comida, horario de funcionamento, status de abertura, limite de pedidos, cardapio, cupons e avaliacoes.
+- **Por que foi criada:** Modela os dados e regras de identidade/avaliacao do restaurante e impede caracteres separadores invalidos nos campos de texto.
+- **Importância no sistema:** Central para autenticacao, exibicao, pedidos, cardapios, cupons e avaliacoes do restaurante; relaciona-se com Usuario, Avaliavel, Endereco, ItemCardapio, Cupom, Avaliacao e DadoInvalidoException.
 
 ### Usuario
 - **Pacote:** br.ufjf.dcc025.rufood.modelo

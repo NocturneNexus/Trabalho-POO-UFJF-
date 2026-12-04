@@ -1,4 +1,4 @@
-/* Autor - Estêvão Incerti Almeida - 202565027AC */
+/* Estêvão Incerti Almeida - 202565027AC */
 package br.ufjf.dcc025.rufood.modelo;
 
 import br.ufjf.dcc025.rufood.excecao.DadoInvalidoException;
@@ -55,6 +55,7 @@ public class Restaurante extends Usuario implements Avaliavel {
         if (tipoComida == null || tipoComida.trim().isEmpty()) {
             throw new DadoInvalidoException("O tipo de comida e obrigatorio.");
         }
+        validarTextoSemSeparadores(tipoComida);
         this.tipoComida = tipoComida.trim();
     }
 
@@ -66,6 +67,7 @@ public class Restaurante extends Usuario implements Avaliavel {
         if (horarioFuncionamento == null || horarioFuncionamento.trim().isEmpty()) {
             throw new DadoInvalidoException("O horario de funcionamento e obrigatorio.");
         }
+        validarTextoSemSeparadores(horarioFuncionamento);
         this.horarioFuncionamento = horarioFuncionamento.trim();
     }
 
@@ -117,6 +119,12 @@ public class Restaurante extends Usuario implements Avaliavel {
             soma += avaliacao.getEstrelas();
         }
         return (double) soma / avaliacoes.size();
+    }
+
+    private void validarTextoSemSeparadores(String valor) throws DadoInvalidoException {
+        if (valor != null && (valor.contains(";") || valor.contains(",") || valor.contains("|"))) {
+            throw new DadoInvalidoException("O texto nao pode conter ; , ou |.");
+        }
     }
 
     private boolean cnpjValido(String valor) {
