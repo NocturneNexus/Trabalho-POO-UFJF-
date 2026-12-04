@@ -112,9 +112,9 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 
 ### ItemCardapio
 - **Pacote:** br.ufjf.dcc025.rufood.modelo
-- **Para que serve:** Representa um item vendido no cardápio de um restaurante, com seção, preço, disponibilidade e destaque de prato do dia.
-- **Por que foi criada:** Atende ao gerenciamento do cardápio, organização por seções, controle de disponibilidade e destaque de pratos do dia.
-- **Importância no sistema:** Sem ela, o restaurante não pode cadastrar ou organizar itens compráveis; relaciona-se com Restaurante, ItemPedido e DadoInvalidoException.   
+- **Para que serve:** Representa um produto do cardapio vinculado a um restaurante, com nome, descricao, preco, secao, disponibilidade e indicacao de prato do dia.
+- **Por que foi criada:** Atende a necessidade de modelar os itens vendidos no sistema e identificar a qual restaurante cada item pertence.
+- **Importância no sistema:** Sem ela, nao ha como representar produtos nos cardapios nem nos pedidos; relaciona-se com ItemPedido, ItemCardapioRepositorio, PedidoRepositorio e CardapioServico.
 
 ### ItemPedido
 - **Pacote:** br.ufjf.dcc025.rufood.modelo
@@ -154,15 +154,15 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 
 ### ItemCardapioRepositorio
 - **Pacote:** br.ufjf.dcc025.rufood.repositorio
-- **Para que serve:** Gerencia a leitura e a escrita de itens de cardápio no arquivo dados/itens.txt.
-- **Por que foi criada:** Atende à necessidade de salvar, consultar, editar e remover produtos do cardápio em arquivo texto.
-- **Importância no sistema:** Sem ela, o cardápio não persistiria após fechar o programa; relaciona-se com Repositorio, ItemCardapio e PersistenciaException.
+- **Para que serve:** Persiste e recupera objetos ItemCardapio no arquivo dados/itens.txt no formato separado por ponto e virgula em UTF-8.
+- **Por que foi criada:** Atende ao requisito de persistencia em arquivo texto para os itens do cardapio.
+- **Importância no sistema:** Sem ela, os itens cadastrados ou alterados no cardapio se perdem ao encerrar a aplicacao; relaciona-se com Repositorio ItemCardapio, ItemCardapio e CardapioServico.
 
 ### PedidoRepositorio
 - **Pacote:** br.ufjf.dcc025.rufood.repositorio
-- **Para que serve:** Gerencia a leitura e a escrita de pedidos no arquivo dados/pedidos.txt.
-- **Por que foi criada:** Atende à necessidade de manter os pedidos e suas situações salvos em arquivo entre execuções.
-- **Importância no sistema:** Sem ela, o histórico e o acompanhamento de pedidos seriam perdidos ao reiniciar o sistema; relaciona-se com Repositorio, Pedido e PersistenciaException.
+- **Para que serve:** Persiste e recupera objetos Pedido no arquivo dados/pedidos.txt no formato separado por ponto e virgula em UTF-8.
+- **Por que foi criada:** Atende ao requisito de persistencia de pedidos com suas entidades associadas, itens, cupom e situacao.
+- **Importância no sistema:** Sem ela, os pedidos e suas mudancas de estado nao ficam salvos em disco; relaciona-se com Repositorio Pedido, Pedido e servicos de pedidos.
 
 ### Repositorio
 - **Pacote:** br.ufjf.dcc025.rufood.repositorio
@@ -178,9 +178,9 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 
 ### CardapioServico
 - **Pacote:** br.ufjf.dcc025.rufood.servico
-- **Para que serve:** Gerencia operações de cadastro, edição, remoção, disponibilidade, pratos do dia e seções dos itens do cardápio.
-- **Por que foi criada:** Atende aos requisitos de gerenciamento de cardápio, seções e pratos do dia do restaurante sem colocar regras na interface gráfica.
-- **Importância no sistema:** Centraliza as regras de cardápio e validações de itens; relaciona-se com ItemCardapio, ItemCardapioRepositorio, DadoInvalidoException e PersistenciaException.
+- **Para que serve:** Gerencia o cadastro, edicao, remocao, disponibilidade, pratos do dia e agrupamento por secao dos itens do cardapio de cada restaurante.
+- **Por que foi criada:** Atende aos requisitos de gerenciamento do cardapio do restaurante e de consulta de itens, pratos do dia e secoes por estabelecimento.
+- **Importância no sistema:** Sem ela, o restaurante nao consegue manter seu cardapio nem o cliente visualizar os itens filtrados por restaurante, secao e destaque; relaciona-se com ItemCardapio e Repositorio ItemCardapio.
 
 ### CupomServico
 - **Pacote:** br.ufjf.dcc025.rufood.servico
@@ -202,9 +202,9 @@ As coleções seguem a estrutura padronizada do domínio (como List), a persist�
 
 ### TelaRestaurante
 - **Pacote:** br.ufjf.dcc025.rufood.gui
-- **Para que serve:** Fornece a interface gráfica Swing para o restaurante gerenciar pedidos recebidos, cardápio, cupons, funcionamento e dados da conta.
-- **Por que foi criada:** Atende aos requisitos de interação visual do perfil Restaurante sem regras de negócio nem acesso direto a arquivos na camada de interface.
-- **Importância no sistema:** Permite ao restaurante operar suas funcionalidades no sistema; relaciona-se com Restaurante, RestauranteServico, CardapioServico, CupomServico, PedidoRestauranteServico e exceções de RUFoodException.
+- **Para que serve:** Fornece a interface grafica Swing para o restaurante gerenciar pedidos recebidos, cardapio, cupons, funcionamento e dados da conta.
+- **Por que foi criada:** Atende ao requisito de interface grafica especifica para o perfil Restaurante.
+- **Importância no sistema:** Sem ela, o usuario Restaurante nao consegue operar suas funcionalidades pela interface; relaciona-se com RestauranteServico, CardapioServico, CupomServico e PedidoRestauranteServico.
 
 
 ## Conceitos de OO aplicados
