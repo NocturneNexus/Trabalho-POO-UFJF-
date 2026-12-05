@@ -648,7 +648,7 @@ public class TelaCliente extends JFrame {
             usuarioServico.removerCliente(cliente.getId());
             JOptionPane.showMessageDialog(this, "Conta removida.");
             dispose();
-        } catch (DadoInvalidoException | PersistenciaException e) {
+        } catch (DadoInvalidoException | SituacaoInvalidaException | PersistenciaException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }

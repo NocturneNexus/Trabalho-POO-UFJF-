@@ -77,14 +77,14 @@ public class PedidoRepositorio implements Repositorio<Pedido> {
         if (!arquivo.exists()) {
             return pedidos;
         }
-        try (BufferedReader reader = new BufferedReader(
+        try (BufferedReader leitor = new BufferedReader(
                 new InputStreamReader(new FileInputStream(arquivo), StandardCharsets.UTF_8))) {
             String linha;
-            while ((linha = reader.readLine()) != null) {
+            while ((linha = leitor.readLine()) != null) {
                 if (linha.trim().isEmpty()) {
                     continue;
                 }
-                pedidos.add(parseLinha(linha));
+                pedidos.add(converterLinha(linha));
             }
         } catch (IOException | DadoInvalidoException | DateTimeParseException | IllegalArgumentException e) {
             throw new PersistenciaException("Erro ao ler pedidos do arquivo.");
@@ -108,11 +108,11 @@ public class PedidoRepositorio implements Repositorio<Pedido> {
 
     private void escreverTodos(List<Pedido> pedidos) throws PersistenciaException {
         garantirPasta();
-        try (BufferedWriter writer = new BufferedWriter(
+        try (BufferedWriter escritor = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(ARQUIVO), StandardCharsets.UTF_8))) {
             for (Pedido pedido : pedidos) {
-                writer.write(formatarLinha(pedido));
-                writer.newLine();
+                escritor.write(formatarLinha(pedido));
+                escritor.newLine();
             }
         } catch (IOException e) {
             throw new PersistenciaException("Erro ao gravar pedidos no arquivo.");
@@ -127,104 +127,104 @@ public class PedidoRepositorio implements Repositorio<Pedido> {
     }
 
     private String formatarLinha(Pedido pedido) {
-        Cliente c = pedido.getCliente();
-        Endereco endC = c.getEndereco();
-        Restaurante r = pedido.getRestaurante();
-        Endereco endR = r.getEndereco();
-        Motoboy m = pedido.getMotoboy();
-        String idMotoboy = (m != null) ? m.getId() : "";
-        String nomeMotoboy = (m != null) ? m.getNome() : "";
-        String emailMotoboy = (m != null) ? m.getEmail() : "";
-        String senhaMotoboy = (m != null) ? m.getSenha() : "";
-        String descEndM = (m != null && m.getEndereco() != null) ? m.getEndereco().getDescricao() : "";
-        int xM = (m != null && m.getEndereco() != null) ? m.getEndereco().getX() : 0;
-        int yM = (m != null && m.getEndereco() != null) ? m.getEndereco().getY() : 0;
-        String cpfM = (m != null) ? m.getCpf() : "";
-        boolean dispM = (m != null) && m.isDisponivel();
-        double freteMinM = (m != null) ? m.getFreteMinimo() : 0.0;
-        int volMaxM = (m != null) ? m.getVolumeMaximo() : 1;
+        Cliente cliente = pedido.getCliente();
+        Endereco enderecoCliente = cliente.getEndereco();
+        Restaurante restaurante = pedido.getRestaurante();
+        Endereco enderecoRestaurante = restaurante.getEndereco();
+        Motoboy motoboy = pedido.getMotoboy();
+        String idMotoboy = (motoboy != null) ? motoboy.getId() : "";
+        String nomeMotoboy = (motoboy != null) ? motoboy.getNome() : "";
+        String emailMotoboy = (motoboy != null) ? motoboy.getEmail() : "";
+        String senhaMotoboy = (motoboy != null) ? motoboy.getSenha() : "";
+        String descricaoEnderecoMotoboy = (motoboy != null && motoboy.getEndereco() != null) ? motoboy.getEndereco().getDescricao() : "";
+        int xMotoboy = (motoboy != null && motoboy.getEndereco() != null) ? motoboy.getEndereco().getX() : 0;
+        int yMotoboy = (motoboy != null && motoboy.getEndereco() != null) ? motoboy.getEndereco().getY() : 0;
+        String cpfMotoboy = (motoboy != null) ? motoboy.getCpf() : "";
+        boolean disponivelMotoboy = (motoboy != null) && motoboy.isDisponivel();
+        double freteMinimoMotoboy = (motoboy != null) ? motoboy.getFreteMinimo() : 0.0;
+        int volumeMaximoMotoboy = (motoboy != null) ? motoboy.getVolumeMaximo() : 1;
 
         Cupom cupom = pedido.getCupom();
-        String codCupom = (cupom != null) ? cupom.getCodigo() : "";
+        String codigoCupom = (cupom != null) ? cupom.getCodigo() : "";
         String tipoCupom = (cupom != null) ? cupom.getTipo().name() : "";
-        String valCupom = (cupom != null) ? String.valueOf(cupom.getValor()) : "";
-        String valDataCupom = (cupom != null) ? cupom.getValidade().toString() : "";
-        String restCupom = (cupom != null) ? cupom.getIdRestaurante() : "";
+        String valorCupom = (cupom != null) ? String.valueOf(cupom.getValor()) : "";
+        String validadeCupom = (cupom != null) ? cupom.getValidade().toString() : "";
+        String restauranteCupom = (cupom != null) ? cupom.getIdRestaurante() : "";
 
-        StringBuilder itensStr = new StringBuilder();
+        StringBuilder itensTexto = new StringBuilder();
         List<ItemPedido> itens = pedido.getItens();
         for (int i = 0; i < itens.size(); i++) {
-            ItemPedido ip = itens.get(i);
-            ItemCardapio ic = ip.getItem();
+            ItemPedido itemPedido = itens.get(i);
+            ItemCardapio itemCardapio = itemPedido.getItem();
             if (i > 0) {
-                itensStr.append("|");
+                itensTexto.append("|");
             }
-            itensStr.append(ic.getId()).append(",")
-                    .append(ic.getNome()).append(",")
-                    .append(ic.getDescricao()).append(",")
-                    .append(ic.getPreco()).append(",")
-                    .append(ic.getSecao()).append(",")
-                    .append(ic.isDisponivel()).append(",")
-                    .append(ic.isPratoDoDia()).append(",")
-                    .append(ip.getQuantidade());
+            itensTexto.append(itemCardapio.getId()).append(",")
+                    .append(itemCardapio.getNome()).append(",")
+                    .append(itemCardapio.getDescricao()).append(",")
+                    .append(itemCardapio.getPreco()).append(",")
+                    .append(itemCardapio.getSecao()).append(",")
+                    .append(itemCardapio.isDisponivel()).append(",")
+                    .append(itemCardapio.isPratoDoDia()).append(",")
+                    .append(itemPedido.getQuantidade());
         }
 
         return pedido.getId() + ";"
-                + c.getId() + ";"
-                + c.getNome() + ";"
-                + c.getEmail() + ";"
-                + c.getSenha() + ";"
-                + endC.getDescricao() + ";"
-                + endC.getX() + ";"
-                + endC.getY() + ";"
-                + c.getCpf() + ";"
-                + c.getSaldo() + ";"
-                + r.getId() + ";"
-                + r.getNome() + ";"
-                + r.getEmail() + ";"
-                + r.getSenha() + ";"
-                + endR.getDescricao() + ";"
-                + endR.getX() + ";"
-                + endR.getY() + ";"
-                + r.getCnpj() + ";"
-                + r.getTipoComida() + ";"
-                + r.getHorarioFuncionamento() + ";"
-                + r.isAberto() + ";"
-                + r.getLimitePedidos() + ";"
+                + cliente.getId() + ";"
+                + cliente.getNome() + ";"
+                + cliente.getEmail() + ";"
+                + cliente.getSenha() + ";"
+                + enderecoCliente.getDescricao() + ";"
+                + enderecoCliente.getX() + ";"
+                + enderecoCliente.getY() + ";"
+                + cliente.getCpf() + ";"
+                + cliente.getSaldo() + ";"
+                + restaurante.getId() + ";"
+                + restaurante.getNome() + ";"
+                + restaurante.getEmail() + ";"
+                + restaurante.getSenha() + ";"
+                + enderecoRestaurante.getDescricao() + ";"
+                + enderecoRestaurante.getX() + ";"
+                + enderecoRestaurante.getY() + ";"
+                + restaurante.getCnpj() + ";"
+                + restaurante.getTipoComida() + ";"
+                + restaurante.getHorarioFuncionamento() + ";"
+                + restaurante.isAberto() + ";"
+                + restaurante.getLimitePedidos() + ";"
                 + idMotoboy + ";"
                 + nomeMotoboy + ";"
                 + emailMotoboy + ";"
                 + senhaMotoboy + ";"
-                + descEndM + ";"
-                + xM + ";"
-                + yM + ";"
-                + cpfM + ";"
-                + dispM + ";"
-                + freteMinM + ";"
-                + volMaxM + ";"
-                + itensStr + ";"
-                + codCupom + ";"
+                + descricaoEnderecoMotoboy + ";"
+                + xMotoboy + ";"
+                + yMotoboy + ";"
+                + cpfMotoboy + ";"
+                + disponivelMotoboy + ";"
+                + freteMinimoMotoboy + ";"
+                + volumeMaximoMotoboy + ";"
+                + itensTexto + ";"
+                + codigoCupom + ";"
                 + tipoCupom + ";"
-                + valCupom + ";"
-                + valDataCupom + ";"
-                + restCupom + ";"
+                + valorCupom + ";"
+                + validadeCupom + ";"
+                + restauranteCupom + ";"
                 + pedido.getSituacao().name() + ";"
                 + pedido.getCodigoEntrega() + ";"
                 + pedido.getFrete() + ";"
                 + pedido.getGorjeta();
     }
 
-    private Pedido parseLinha(String linha) throws DadoInvalidoException {
+    private Pedido converterLinha(String linha) throws DadoInvalidoException {
         String[] partes = linha.split(";", -1);
         if (partes.length < 43) {
             throw new DadoInvalidoException("Linha de pedido invalida.");
         }
-        Endereco endC = new Endereco(partes[5], Integer.parseInt(partes[6].trim()), Integer.parseInt(partes[7].trim()));
-        Cliente cliente = new Cliente(partes[1], partes[2], partes[3], partes[4], endC, partes[8], Double.parseDouble(partes[9].trim()));
+        Endereco enderecoCliente = new Endereco(partes[5], Integer.parseInt(partes[6].trim()), Integer.parseInt(partes[7].trim()));
+        Cliente cliente = new Cliente(partes[1], partes[2], partes[3], partes[4], enderecoCliente, partes[8], Double.parseDouble(partes[9].trim()));
 
-        Endereco endR = new Endereco(partes[14], Integer.parseInt(partes[15].trim()), Integer.parseInt(partes[16].trim()));
+        Endereco enderecoRestaurante = new Endereco(partes[14], Integer.parseInt(partes[15].trim()), Integer.parseInt(partes[16].trim()));
         Restaurante restaurante = new Restaurante(
-                partes[10], partes[11], partes[12], partes[13], endR,
+                partes[10], partes[11], partes[12], partes[13], enderecoRestaurante,
                 partes[17], partes[18], partes[19],
                 Boolean.parseBoolean(partes[20].trim()),
                 Integer.parseInt(partes[21].trim())
@@ -232,13 +232,13 @@ public class PedidoRepositorio implements Repositorio<Pedido> {
 
         Motoboy motoboy = null;
         if (!partes[22].trim().isEmpty()) {
-            Endereco endM = new Endereco(
+            Endereco enderecoMotoboy = new Endereco(
                     partes[26].trim().isEmpty() ? "Endereco motoboy" : partes[26],
                     Integer.parseInt(partes[27].trim()),
                     Integer.parseInt(partes[28].trim())
             );
             motoboy = new Motoboy(
-                    partes[22], partes[23], partes[24], partes[25], endM,
+                    partes[22], partes[23], partes[24], partes[25], enderecoMotoboy,
                     partes[29],
                     Boolean.parseBoolean(partes[30].trim()),
                     Double.parseDouble(partes[31].trim()),
@@ -254,14 +254,14 @@ public class PedidoRepositorio implements Repositorio<Pedido> {
                 if (campos.length < 8) {
                     throw new DadoInvalidoException("Item de pedido invalido.");
                 }
-                ItemCardapio ic = new ItemCardapio(
+                ItemCardapio itemCardapio = new ItemCardapio(
                         campos[0], partes[10], campos[1], campos[2],
                         Double.parseDouble(campos[3].trim()),
                         campos[4],
                         Boolean.parseBoolean(campos[5].trim()),
                         Boolean.parseBoolean(campos[6].trim())
                 );
-                itens.add(new ItemPedido(ic, Integer.parseInt(campos[7].trim())));
+                itens.add(new ItemPedido(itemCardapio, Integer.parseInt(campos[7].trim())));
             }
         }
 

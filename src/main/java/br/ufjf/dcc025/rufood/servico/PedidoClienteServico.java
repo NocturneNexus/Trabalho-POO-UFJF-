@@ -10,10 +10,12 @@ import br.ufjf.dcc025.rufood.excecao.SaldoInsuficienteException;
 import br.ufjf.dcc025.rufood.excecao.SituacaoInvalidaException;
 import br.ufjf.dcc025.rufood.modelo.Cliente;
 import br.ufjf.dcc025.rufood.modelo.Cupom;
+import br.ufjf.dcc025.rufood.modelo.ItemCardapio;
 import br.ufjf.dcc025.rufood.modelo.ItemPedido;
 import br.ufjf.dcc025.rufood.modelo.Pedido;
 import br.ufjf.dcc025.rufood.modelo.Restaurante;
 import br.ufjf.dcc025.rufood.repositorio.ClienteRepositorio;
+import br.ufjf.dcc025.rufood.repositorio.ItemCardapioRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.PedidoRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.Repositorio;
 import br.ufjf.dcc025.rufood.repositorio.RestauranteRepositorio;
@@ -25,6 +27,7 @@ public class PedidoClienteServico {
     private final Repositorio<Cliente> clienteRepositorio;
     private final Repositorio<Restaurante> restauranteRepositorio;
     private final Repositorio<Pedido> pedidoRepositorio;
+    private final Repositorio<ItemCardapio> itemRepositorio;
     private final ClienteServico clienteServico;
     private final CupomServico cupomServico;
     private final FreteServico freteServico;
@@ -35,6 +38,7 @@ public class PedidoClienteServico {
         this.clienteRepositorio = new ClienteRepositorio();
         this.restauranteRepositorio = new RestauranteRepositorio();
         this.pedidoRepositorio = new PedidoRepositorio();
+        this.itemRepositorio = new ItemCardapioRepositorio();
         this.clienteServico = new ClienteServico();
         this.cupomServico = new CupomServico();
         this.freteServico = new FreteServico();
@@ -51,12 +55,7 @@ public class PedidoClienteServico {
         if (itens == null || itens.isEmpty()) {
             throw new DadoInvalidoException("Adicione ao menos um item ao pedido.");
         }
-        for (ItemPedido itemPedido : itens) {
-            if (!itemPedido.getItem().isDisponivel()) {
-                throw new DadoInvalidoException(
-                        "O item " + itemPedido.getItem().getNome() + " nao esta disponivel para compra.");
-            }
-        }
+        verificarItensDisponiveis(itens, restaurante.getId());
         Cupom cupom = null;
         if (codigoCupom != null && !codigoCupom.trim().isEmpty()) {
             cupom = cupomServico.validarCupom(codigoCupom, restaurante.getId(), LocalDate.now());
@@ -89,6 +88,7 @@ public class PedidoClienteServico {
         }
         Restaurante restaurante = buscarRestauranteObrigatorio(pedido.getRestaurante().getId());
         clienteServico.verificarRestauranteDisponivel(restaurante);
+        verificarItensDisponiveis(pedido.getItens(), restaurante.getId());
         Cliente cliente = clienteServico.buscarCliente(pedido.getCliente().getId());
         double total = calcularTotal(pedido);
         debitar(cliente, total, "Saldo insuficiente para este pedido.");
@@ -155,5 +155,16 @@ public class PedidoClienteServico {
             throw new DadoInvalidoException("Pedido nao encontrado.");
         }
         return pedido;
+    }
+
+    private void verificarItensDisponiveis(List<ItemPedido> itens, String idRestaurante)
+            throws DadoInvalidoException, PersistenciaException {
+        for (ItemPedido itemPedido : itens) {
+            ItemCardapio atual = itemRepositorio.buscarPorId(itemPedido.getItem().getId());
+            if (atual == null || !atual.isDisponivel() || !idRestaurante.equals(atual.getIdRestaurante())) {
+                throw new DadoInvalidoException(
+                        "O item " + itemPedido.getItem().getNome() + " nao esta disponivel para compra.");
+            }
+        }
     }
 }

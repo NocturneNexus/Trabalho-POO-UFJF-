@@ -12,6 +12,7 @@ import br.ufjf.dcc025.rufood.modelo.ItemCardapio;
 import br.ufjf.dcc025.rufood.modelo.ItemPedido;
 import br.ufjf.dcc025.rufood.modelo.Pedido;
 import br.ufjf.dcc025.rufood.modelo.Restaurante;
+import br.ufjf.dcc025.rufood.servico.AvaliacaoServico;
 import br.ufjf.dcc025.rufood.servico.CardapioServico;
 import br.ufjf.dcc025.rufood.servico.CupomServico;
 import br.ufjf.dcc025.rufood.servico.PedidoRestauranteServico;
@@ -41,6 +42,7 @@ public class TelaRestaurante extends JFrame {
     private final CardapioServico cardapioServico;
     private final CupomServico cupomServico;
     private final PedidoRestauranteServico pedidoRestauranteServico;
+    private final AvaliacaoServico avaliacaoServico;
 
     private JLabel labelCabecalho;
 
@@ -86,6 +88,7 @@ public class TelaRestaurante extends JFrame {
         this.cardapioServico = new CardapioServico();
         this.cupomServico = new CupomServico();
         this.pedidoRestauranteServico = new PedidoRestauranteServico();
+        this.avaliacaoServico = new AvaliacaoServico();
 
         setTitle("RUFood - Painel do Restaurante");
         setSize(950, 620);
@@ -117,7 +120,7 @@ public class TelaRestaurante extends JFrame {
         JPanel painel = new JPanel(new BorderLayout());
 
         modeloTabelaPedidos = new DefaultTableModel(
-                new Object[]{"ID Pedido", "Cliente", "Itens", "Situacao", "Frete", "Total"},
+                new Object[]{"ID Pedido", "Cliente", "Itens", "Situacao", "Motoboy", "Frete", "Total"},
                 0
         ) {
             @Override
@@ -339,6 +342,7 @@ public class TelaRestaurante extends JFrame {
     private void atualizarCabecalho() {
         try {
             Restaurante atualizado = restauranteServico.buscarPorId(restaurante.getId());
+            avaliacaoServico.carregarAvaliacoes(atualizado, atualizado.getId());
             this.restaurante = atualizado;
         } catch (DadoInvalidoException | PersistenciaException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
@@ -363,6 +367,7 @@ public class TelaRestaurante extends JFrame {
             List<Pedido> pedidos = pedidoRestauranteServico.listarPedidosRecebidos(restaurante.getId());
             for (Pedido pedido : pedidos) {
                 String nomeCliente = (pedido.getCliente() != null) ? pedido.getCliente().getNome() : "";
+                String nomeMotoboy = (pedido.getMotoboy() != null) ? pedido.getMotoboy().getNome() : "Sem motoboy";
                 String resumoItens = formatarResumoItens(pedido.getItens());
                 double total = pedidoRestauranteServico.calcularValorTotalPedido(pedido);
                 modeloTabelaPedidos.addRow(new Object[]{
@@ -370,6 +375,7 @@ public class TelaRestaurante extends JFrame {
                     nomeCliente,
                     resumoItens,
                     pedido.getSituacao(),
+                    nomeMotoboy,
                     String.format("R$ %.2f", pedido.getFrete()),
                     String.format("R$ %.2f", total)
                 });
@@ -383,14 +389,14 @@ public class TelaRestaurante extends JFrame {
         if (itens == null || itens.isEmpty()) {
             return "";
         }
-        StringBuilder sb = new StringBuilder();
+        StringBuilder texto = new StringBuilder();
         for (int i = 0; i < itens.size(); i++) {
             if (i > 0) {
-                sb.append(", ");
+                texto.append(", ");
             }
-            sb.append(itens.get(i).toString());
+            texto.append(itens.get(i).toString());
         }
-        return sb.toString();
+        return texto.toString();
     }
 
     private void aceitarPedidoSelecionado() {
@@ -705,7 +711,7 @@ public class TelaRestaurante extends JFrame {
             restauranteServico.removerRestaurante(restaurante.getId());
             JOptionPane.showMessageDialog(this, "Conta do restaurante removida.");
             dispose();
-        } catch (DadoInvalidoException | PersistenciaException e) {
+        } catch (DadoInvalidoException | SituacaoInvalidaException | PersistenciaException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }

@@ -12,14 +12,8 @@ import br.ufjf.dcc025.rufood.repositorio.MotoboyRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.PedidoRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.Repositorio;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
-/**
- * Regras das entregas: pedidos disponíveis, aceite, finalização e extrato.
- * O motoboy assume o pedido em EM_PREPARO; a mudança para EM_ENTREGA
- * (saída do pedido) é feita pelo restaurante.
- */
 public class EntregaServico {
     private final Repositorio<Pedido> pedidoRepositorio;
     private final Repositorio<Motoboy> motoboyRepositorio;
@@ -31,7 +25,6 @@ public class EntregaServico {
         this.freteServico = new FreteServico();
     }
 
-    // Permite informar outros repositórios (útil em testes)
     public EntregaServico(Repositorio<Pedido> pedidoRepositorio, Repositorio<Motoboy> motoboyRepositorio) throws DadoInvalidoException {
         if (pedidoRepositorio == null || motoboyRepositorio == null) {
             throw new DadoInvalidoException("Os repositorios sao obrigatorios.");
@@ -41,7 +34,6 @@ public class EntregaServico {
         this.freteServico = new FreteServico();
     }
 
-    // Pedidos sem motoboy que atendem às preferências de quem está consultando
     public List<Pedido> listarPedidosDisponiveis(String idMotoboy)
             throws DadoInvalidoException, PersistenciaException, SituacaoInvalidaException {
         Motoboy motoboy = buscarMotoboyObrigatorio(idMotoboy);
@@ -63,7 +55,6 @@ public class EntregaServico {
         Motoboy motoboy = buscarMotoboyObrigatorio(idMotoboy);
         validarDisponibilidade(motoboy);
 
-        // Relê o arquivo, pois outro motoboy pode ter assumido depois da listagem
         Pedido pedido = buscarPedidoObrigatorio(idPedido);
         if (pedido.getMotoboy() != null) {
             throw new SituacaoInvalidaException("Este pedido ja foi assumido por outro motoboy.");
@@ -79,7 +70,6 @@ public class EntregaServico {
         pedidoRepositorio.salvar(pedido);
     }
 
-    // A entrega só é concluída com o código que o cliente informa ao motoboy
     public void finalizarEntrega(String idMotoboy, String idPedido, String codigoInformado)
             throws DadoInvalidoException, PersistenciaException, SituacaoInvalidaException,
             CodigoEntregaInvalidoException {
@@ -100,22 +90,25 @@ public class EntregaServico {
         pedidoRepositorio.salvar(pedido);
     }
 
-    // Pedidos do motoboy, com os que estão em entrega no topo (notificação)
     public List<Pedido> listarMeusPedidos(String idMotoboy) throws DadoInvalidoException, PersistenciaException {
         Motoboy motoboy = buscarMotoboyObrigatorio(idMotoboy);
 
-        List<Pedido> meusPedidos = new ArrayList<>();
+        List<Pedido> emEntrega = new ArrayList<>();
+        List<Pedido> demais = new ArrayList<>();
         for (Pedido pedido : pedidoRepositorio.listarTodos()) {
             if (pertenceAo(pedido, motoboy)) {
-                meusPedidos.add(pedido);
+                if (pedido.getSituacao() == SituacaoPedido.EM_ENTREGA) {
+                    emEntrega.add(pedido);
+                } else {
+                    demais.add(pedido);
+                }
             }
         }
-        // false vem antes de true, então EM_ENTREGA fica primeiro
-        meusPedidos.sort(Comparator.comparing((Pedido p) -> p.getSituacao() != SituacaoPedido.EM_ENTREGA));
+        List<Pedido> meusPedidos = new ArrayList<>(emEntrega);
+        meusPedidos.addAll(demais);
         return meusPedidos;
     }
 
-    // Extrato: apenas as entregas já concluídas
     public List<Pedido> listarExtrato(String idMotoboy) throws DadoInvalidoException, PersistenciaException {
         List<Pedido> extrato = new ArrayList<>();
         for (Pedido pedido : listarMeusPedidos(idMotoboy)) {
@@ -130,19 +123,21 @@ public class EntregaServico {
         double total = 0.0;
         if (entregas != null) {
             for (Pedido pedido : entregas) {
-                total += pedido.getFrete() + pedido.getGorjeta();
+                total += calcularGanho(pedido);
             }
         }
         return total;
     }
 
-    // O volume máximo é verificado pedido a pedido
+    public double calcularGanho(Pedido pedido) {
+        return pedido.getFrete() + pedido.getGorjeta();
+    }
+
     private boolean atendePreferencias(Motoboy motoboy, Pedido pedido) {
         return pedido.getFrete() >= motoboy.getFreteMinimo()
                 && freteServico.calcularVolume(pedido) <= motoboy.getVolumeMaximo();
     }
 
-    // Compara pelo id, porque o pedido guarda uma cópia do motoboy
     private boolean pertenceAo(Pedido pedido, Motoboy motoboy) {
         return pedido.getMotoboy() != null && motoboy.getId().equals(pedido.getMotoboy().getId());
     }

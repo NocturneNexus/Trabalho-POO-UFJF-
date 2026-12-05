@@ -17,10 +17,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Salva e recupera os motoboys no arquivo dados/motoboys.txt.
- * As avaliações não são gravadas aqui, pois ficam em avaliacoes.txt.
- */
 public class MotoboyRepositorio implements Repositorio<Motoboy> {
     private static final String PASTA_DADOS = "dados";
     private static final String ARQUIVO = "dados/motoboys.txt";
@@ -28,7 +24,6 @@ public class MotoboyRepositorio implements Repositorio<Motoboy> {
     public MotoboyRepositorio() {
     }
 
-    // Atualiza o motoboy se o id já existir; caso contrário, adiciona
     @Override
     public void salvar(Motoboy entidade) throws PersistenciaException {
         if (entidade == null) {
@@ -49,7 +44,6 @@ public class MotoboyRepositorio implements Repositorio<Motoboy> {
         escreverTodos(motoboys);
     }
 
-    // Regrava o arquivo sem o motoboy do id informado
     @Override
     public void remover(String id) throws PersistenciaException {
         if (id == null || id.trim().isEmpty()) {
@@ -57,15 +51,14 @@ public class MotoboyRepositorio implements Repositorio<Motoboy> {
         }
         List<Motoboy> motoboys = listarTodos();
         List<Motoboy> restantes = new ArrayList<>();
-        for (Motoboy m : motoboys) {
-            if (!m.getId().equals(id.trim())) {
-                restantes.add(m);
+        for (Motoboy motoboy : motoboys) {
+            if (!motoboy.getId().equals(id.trim())) {
+                restantes.add(motoboy);
             }
         }
         escreverTodos(restantes);
     }
 
-    // Lê o arquivo linha a linha; se ele ainda não existir, devolve lista vazia
     @Override
     public List<Motoboy> listarTodos() throws PersistenciaException {
         garantirPasta();
@@ -74,14 +67,14 @@ public class MotoboyRepositorio implements Repositorio<Motoboy> {
         if (!arquivo.exists()) {
             return motoboys;
         }
-        try (BufferedReader reader = new BufferedReader(
+        try (BufferedReader leitor = new BufferedReader(
                 new InputStreamReader(new FileInputStream(arquivo), StandardCharsets.UTF_8))) {
             String linha;
-            while ((linha = reader.readLine()) != null) {
+            while ((linha = leitor.readLine()) != null) {
                 if (linha.trim().isEmpty()) {
                     continue;
                 }
-                motoboys.add(parseLinha(linha));
+                motoboys.add(converterLinha(linha));
             }
         } catch (IOException | DadoInvalidoException | NumberFormatException e) {
             throw new PersistenciaException("Erro ao ler motoboys do arquivo.");
@@ -89,16 +82,15 @@ public class MotoboyRepositorio implements Repositorio<Motoboy> {
         return motoboys;
     }
 
-    // Devolve null quando nenhum motoboy tem o id informado
     @Override
     public Motoboy buscarPorId(String id) throws PersistenciaException {
         if (id == null || id.trim().isEmpty()) {
             return null;
         }
         List<Motoboy> motoboys = listarTodos();
-        for (Motoboy m : motoboys) {
-            if (m.getId().equals(id.trim())) {
-                return m;
+        for (Motoboy motoboy : motoboys) {
+            if (motoboy.getId().equals(id.trim())) {
+                return motoboy;
             }
         }
         return null;
@@ -106,11 +98,11 @@ public class MotoboyRepositorio implements Repositorio<Motoboy> {
 
     private void escreverTodos(List<Motoboy> motoboys) throws PersistenciaException {
         garantirPasta();
-        try (BufferedWriter writer = new BufferedWriter(
+        try (BufferedWriter escritor = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(ARQUIVO), StandardCharsets.UTF_8))) {
-            for (Motoboy m : motoboys) {
-                writer.write(formatarLinha(m));
-                writer.newLine();
+            for (Motoboy motoboy : motoboys) {
+                escritor.write(formatarLinha(motoboy));
+                escritor.newLine();
             }
         } catch (IOException e) {
             throw new PersistenciaException("Erro ao gravar motoboys no arquivo.");
@@ -124,27 +116,25 @@ public class MotoboyRepositorio implements Repositorio<Motoboy> {
         }
     }
 
-    // Ordem: id;nome;email;senha;descricaoEndereco;x;y;cpf;disponivel;freteMinimo;volumeMaximo
-    private String formatarLinha(Motoboy m) {
-        Endereco end = m.getEndereco();
-        String descEnd = (end != null && end.getDescricao() != null) ? end.getDescricao() : "";
-        int x = (end != null) ? end.getX() : 0;
-        int y = (end != null) ? end.getY() : 0;
-        return m.getId() + ";"
-                + m.getNome() + ";"
-                + m.getEmail() + ";"
-                + m.getSenha() + ";"
-                + descEnd + ";"
+    private String formatarLinha(Motoboy motoboy) {
+        Endereco endereco = motoboy.getEndereco();
+        String descricaoEndereco = (endereco != null && endereco.getDescricao() != null) ? endereco.getDescricao() : "";
+        int x = (endereco != null) ? endereco.getX() : 0;
+        int y = (endereco != null) ? endereco.getY() : 0;
+        return motoboy.getId() + ";"
+                + motoboy.getNome() + ";"
+                + motoboy.getEmail() + ";"
+                + motoboy.getSenha() + ";"
+                + descricaoEndereco + ";"
                 + x + ";"
                 + y + ";"
-                + m.getCpf() + ";"
-                + m.isDisponivel() + ";"
-                + m.getFreteMinimo() + ";"
-                + m.getVolumeMaximo();
+                + motoboy.getCpf() + ";"
+                + motoboy.isDisponivel() + ";"
+                + motoboy.getFreteMinimo() + ";"
+                + motoboy.getVolumeMaximo();
     }
 
-    // Reconstrói o motoboy a partir de uma linha do arquivo
-    private Motoboy parseLinha(String linha) throws DadoInvalidoException {
+    private Motoboy converterLinha(String linha) throws DadoInvalidoException {
         String[] partes = linha.split(";", -1);
         if (partes.length < 11) {
             throw new DadoInvalidoException("Linha de motoboy invalida.");

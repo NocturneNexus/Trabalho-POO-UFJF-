@@ -22,6 +22,9 @@ public class Endereco {
         if (descricao == null || descricao.trim().isEmpty()) {
             throw new DadoInvalidoException("A descricao do endereco e obrigatoria.");
         }
+        if (descricao.contains(";")) {
+            throw new DadoInvalidoException("A descricao do endereco nao pode conter ;.");
+        }
         this.descricao = descricao.trim();
     }
 

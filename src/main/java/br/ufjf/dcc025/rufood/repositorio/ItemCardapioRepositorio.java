@@ -66,14 +66,14 @@ public class ItemCardapioRepositorio implements Repositorio<ItemCardapio> {
         if (!arquivo.exists()) {
             return itens;
         }
-        try (BufferedReader reader = new BufferedReader(
+        try (BufferedReader leitor = new BufferedReader(
                 new InputStreamReader(new FileInputStream(arquivo), StandardCharsets.UTF_8))) {
             String linha;
-            while ((linha = reader.readLine()) != null) {
+            while ((linha = leitor.readLine()) != null) {
                 if (linha.trim().isEmpty()) {
                     continue;
                 }
-                itens.add(parseLinha(linha));
+                itens.add(converterLinha(linha));
             }
         } catch (IOException | DadoInvalidoException | NumberFormatException e) {
             throw new PersistenciaException("Erro ao ler itens do cardapio.");
@@ -97,11 +97,11 @@ public class ItemCardapioRepositorio implements Repositorio<ItemCardapio> {
 
     private void escreverTodos(List<ItemCardapio> itens) throws PersistenciaException {
         garantirPasta();
-        try (BufferedWriter writer = new BufferedWriter(
+        try (BufferedWriter escritor = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(ARQUIVO), StandardCharsets.UTF_8))) {
             for (ItemCardapio item : itens) {
-                writer.write(formatarLinha(item));
-                writer.newLine();
+                escritor.write(formatarLinha(item));
+                escritor.newLine();
             }
         } catch (IOException e) {
             throw new PersistenciaException("Erro ao gravar itens do cardapio.");
@@ -126,7 +126,7 @@ public class ItemCardapioRepositorio implements Repositorio<ItemCardapio> {
                 + item.isPratoDoDia();
     }
 
-    private ItemCardapio parseLinha(String linha) throws DadoInvalidoException {
+    private ItemCardapio converterLinha(String linha) throws DadoInvalidoException {
         String[] partes = linha.split(";", -1);
         if (partes.length < 8) {
             throw new DadoInvalidoException("Linha de item de cardapio invalida.");

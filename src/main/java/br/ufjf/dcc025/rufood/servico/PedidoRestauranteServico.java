@@ -48,7 +48,8 @@ public class PedidoRestauranteServico {
         List<Pedido> demais = new ArrayList<>();
         for (Pedido pedido : todos) {
             if (pedido.getRestaurante() != null && idRestaurante.trim().equals(pedido.getRestaurante().getId())) {
-                if (pedido.getSituacao() == SituacaoPedido.AGUARDANDO_ACEITE) {
+                if (pedido.getSituacao() == SituacaoPedido.AGUARDANDO_ACEITE
+                        || (pedido.getSituacao() == SituacaoPedido.EM_PREPARO && pedido.getMotoboy() != null)) {
                     pendentes.add(pedido);
                 } else {
                     demais.add(pedido);
@@ -131,9 +132,9 @@ public class PedidoRestauranteServico {
         }
         double subtotal = 0.0;
         if (pedido.getItens() != null) {
-            for (ItemPedido ip : pedido.getItens()) {
-                if (ip != null && ip.getItem() != null) {
-                    subtotal += ip.getItem().getPreco() * ip.getQuantidade();
+            for (ItemPedido itemPedido : pedido.getItens()) {
+                if (itemPedido != null && itemPedido.getItem() != null) {
+                    subtotal += itemPedido.getItem().getPreco() * itemPedido.getQuantidade();
                 }
             }
         }

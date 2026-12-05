@@ -4,12 +4,15 @@ package br.ufjf.dcc025.rufood.servico;
 import br.ufjf.dcc025.rufood.enums.SituacaoPedido;
 import br.ufjf.dcc025.rufood.excecao.DadoInvalidoException;
 import br.ufjf.dcc025.rufood.excecao.PersistenciaException;
+import br.ufjf.dcc025.rufood.excecao.SituacaoInvalidaException;
 import br.ufjf.dcc025.rufood.modelo.Avaliacao;
 import br.ufjf.dcc025.rufood.modelo.Cliente;
 import br.ufjf.dcc025.rufood.modelo.Endereco;
+import br.ufjf.dcc025.rufood.modelo.Motoboy;
 import br.ufjf.dcc025.rufood.modelo.Pedido;
 import br.ufjf.dcc025.rufood.modelo.Restaurante;
 import br.ufjf.dcc025.rufood.repositorio.ClienteRepositorio;
+import br.ufjf.dcc025.rufood.repositorio.MotoboyRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.PedidoRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.Repositorio;
 import br.ufjf.dcc025.rufood.repositorio.RestauranteRepositorio;
@@ -19,11 +22,13 @@ public class RestauranteServico {
     private final Repositorio<Restaurante> restauranteRepositorio;
     private final Repositorio<Pedido> pedidoRepositorio;
     private final Repositorio<Cliente> clienteRepositorio;
+    private final Repositorio<Motoboy> motoboyRepositorio;
 
     public RestauranteServico() {
         this.restauranteRepositorio = new RestauranteRepositorio();
         this.pedidoRepositorio = new PedidoRepositorio();
         this.clienteRepositorio = new ClienteRepositorio();
+        this.motoboyRepositorio = new MotoboyRepositorio();
     }
 
     public RestauranteServico(Repositorio<Restaurante> restauranteRepositorio, Repositorio<Pedido> pedidoRepositorio) throws DadoInvalidoException {
@@ -33,6 +38,7 @@ public class RestauranteServico {
         this.restauranteRepositorio = restauranteRepositorio;
         this.pedidoRepositorio = pedidoRepositorio;
         this.clienteRepositorio = new ClienteRepositorio();
+        this.motoboyRepositorio = new MotoboyRepositorio();
     }
 
     public RestauranteServico(
@@ -46,6 +52,7 @@ public class RestauranteServico {
         this.restauranteRepositorio = restauranteRepositorio;
         this.pedidoRepositorio = pedidoRepositorio;
         this.clienteRepositorio = clienteRepositorio;
+        this.motoboyRepositorio = new MotoboyRepositorio();
     }
 
     public Restaurante cadastrarRestaurante(
@@ -101,8 +108,12 @@ public class RestauranteServico {
         restauranteRepositorio.salvar(restaurante);
     }
 
-    public void removerRestaurante(String idRestaurante) throws DadoInvalidoException, PersistenciaException {
+    public void removerRestaurante(String idRestaurante)
+            throws DadoInvalidoException, PersistenciaException, SituacaoInvalidaException {
         buscarRestauranteObrigatorio(idRestaurante);
+        if (contarPedidosEmAndamento(idRestaurante) > 0) {
+            throw new SituacaoInvalidaException("Nao e possivel remover um restaurante com pedido em andamento.");
+        }
         restauranteRepositorio.remover(idRestaurante.trim());
     }
 
@@ -171,6 +182,11 @@ public class RestauranteServico {
         }
         for (Cliente cliente : clienteRepositorio.listarTodos()) {
             if (cliente.getEmail() != null && cliente.getEmail().equalsIgnoreCase(emailNormalizado)) {
+                throw new DadoInvalidoException("Este e-mail ja esta cadastrado.");
+            }
+        }
+        for (Motoboy motoboy : motoboyRepositorio.listarTodos()) {
+            if (motoboy.getEmail() != null && motoboy.getEmail().equalsIgnoreCase(emailNormalizado)) {
                 throw new DadoInvalidoException("Este e-mail ja esta cadastrado.");
             }
         }

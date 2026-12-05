@@ -51,9 +51,9 @@ public class RestauranteRepositorio implements Repositorio<Restaurante> {
         }
         List<Restaurante> restaurantes = listarTodos();
         List<Restaurante> restantes = new ArrayList<>();
-        for (Restaurante r : restaurantes) {
-            if (!r.getId().equals(id.trim())) {
-                restantes.add(r);
+        for (Restaurante restaurante : restaurantes) {
+            if (!restaurante.getId().equals(id.trim())) {
+                restantes.add(restaurante);
             }
         }
         escreverTodos(restantes);
@@ -67,14 +67,14 @@ public class RestauranteRepositorio implements Repositorio<Restaurante> {
         if (!arquivo.exists()) {
             return restaurantes;
         }
-        try (BufferedReader reader = new BufferedReader(
+        try (BufferedReader leitor = new BufferedReader(
                 new InputStreamReader(new FileInputStream(arquivo), StandardCharsets.UTF_8))) {
             String linha;
-            while ((linha = reader.readLine()) != null) {
+            while ((linha = leitor.readLine()) != null) {
                 if (linha.trim().isEmpty()) {
                     continue;
                 }
-                restaurantes.add(parseLinha(linha));
+                restaurantes.add(converterLinha(linha));
             }
         } catch (IOException | DadoInvalidoException | NumberFormatException e) {
             throw new PersistenciaException("Erro ao ler restaurantes do arquivo.");
@@ -88,9 +88,9 @@ public class RestauranteRepositorio implements Repositorio<Restaurante> {
             return null;
         }
         List<Restaurante> restaurantes = listarTodos();
-        for (Restaurante r : restaurantes) {
-            if (r.getId().equals(id.trim())) {
-                return r;
+        for (Restaurante restaurante : restaurantes) {
+            if (restaurante.getId().equals(id.trim())) {
+                return restaurante;
             }
         }
         return null;
@@ -98,11 +98,11 @@ public class RestauranteRepositorio implements Repositorio<Restaurante> {
 
     private void escreverTodos(List<Restaurante> restaurantes) throws PersistenciaException {
         garantirPasta();
-        try (BufferedWriter writer = new BufferedWriter(
+        try (BufferedWriter escritor = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(ARQUIVO), StandardCharsets.UTF_8))) {
-            for (Restaurante r : restaurantes) {
-                writer.write(formatarLinha(r));
-                writer.newLine();
+            for (Restaurante restaurante : restaurantes) {
+                escritor.write(formatarLinha(restaurante));
+                escritor.newLine();
             }
         } catch (IOException e) {
             throw new PersistenciaException("Erro ao gravar restaurantes no arquivo.");
@@ -116,26 +116,26 @@ public class RestauranteRepositorio implements Repositorio<Restaurante> {
         }
     }
 
-    private String formatarLinha(Restaurante r) {
-        Endereco end = r.getEndereco();
-        String descEnd = (end != null && end.getDescricao() != null) ? end.getDescricao() : "";
-        int x = (end != null) ? end.getX() : 0;
-        int y = (end != null) ? end.getY() : 0;
-        return r.getId() + ";"
-                + r.getNome() + ";"
-                + r.getEmail() + ";"
-                + r.getSenha() + ";"
-                + descEnd + ";"
+    private String formatarLinha(Restaurante restaurante) {
+        Endereco endereco = restaurante.getEndereco();
+        String descricaoEndereco = (endereco != null && endereco.getDescricao() != null) ? endereco.getDescricao() : "";
+        int x = (endereco != null) ? endereco.getX() : 0;
+        int y = (endereco != null) ? endereco.getY() : 0;
+        return restaurante.getId() + ";"
+                + restaurante.getNome() + ";"
+                + restaurante.getEmail() + ";"
+                + restaurante.getSenha() + ";"
+                + descricaoEndereco + ";"
                 + x + ";"
                 + y + ";"
-                + r.getCnpj() + ";"
-                + r.getTipoComida() + ";"
-                + r.getHorarioFuncionamento() + ";"
-                + r.isAberto() + ";"
-                + r.getLimitePedidos();
+                + restaurante.getCnpj() + ";"
+                + restaurante.getTipoComida() + ";"
+                + restaurante.getHorarioFuncionamento() + ";"
+                + restaurante.isAberto() + ";"
+                + restaurante.getLimitePedidos();
     }
 
-    private Restaurante parseLinha(String linha) throws DadoInvalidoException {
+    private Restaurante converterLinha(String linha) throws DadoInvalidoException {
         String[] partes = linha.split(";", -1);
         if (partes.length < 12) {
             throw new DadoInvalidoException("Linha de restaurante invalida.");

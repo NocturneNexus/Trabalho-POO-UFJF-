@@ -64,14 +64,14 @@ public class ClienteRepositorio implements Repositorio<Cliente> {
         if (!arquivo.exists()) {
             return clientes;
         }
-        try (BufferedReader reader = new BufferedReader(
+        try (BufferedReader leitor = new BufferedReader(
                 new InputStreamReader(new FileInputStream(arquivo), StandardCharsets.UTF_8))) {
             String linha;
-            while ((linha = reader.readLine()) != null) {
+            while ((linha = leitor.readLine()) != null) {
                 if (linha.trim().isEmpty()) {
                     continue;
                 }
-                clientes.add(parseLinha(linha));
+                clientes.add(converterLinha(linha));
             }
         } catch (IOException | DadoInvalidoException | NumberFormatException e) {
             throw new PersistenciaException("Erro ao ler clientes do arquivo.");
@@ -95,11 +95,11 @@ public class ClienteRepositorio implements Repositorio<Cliente> {
 
     private void escreverTodos(List<Cliente> clientes) throws PersistenciaException {
         garantirPasta();
-        try (BufferedWriter writer = new BufferedWriter(
+        try (BufferedWriter escritor = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(ARQUIVO), StandardCharsets.UTF_8))) {
             for (Cliente cliente : clientes) {
-                writer.write(formatarLinha(cliente));
-                writer.newLine();
+                escritor.write(formatarLinha(cliente));
+                escritor.newLine();
             }
         } catch (IOException e) {
             throw new PersistenciaException("Erro ao gravar clientes no arquivo.");
@@ -126,7 +126,7 @@ public class ClienteRepositorio implements Repositorio<Cliente> {
                 + cliente.getSaldo();
     }
 
-    private Cliente parseLinha(String linha) throws DadoInvalidoException {
+    private Cliente converterLinha(String linha) throws DadoInvalidoException {
         String[] partes = linha.split(";", -1);
         if (partes.length < 9) {
             throw new DadoInvalidoException("Linha de cliente invalida.");

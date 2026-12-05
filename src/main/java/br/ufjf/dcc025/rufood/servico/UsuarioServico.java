@@ -1,15 +1,19 @@
 /* João Marcos Lorrete Laviola - 202365035A */
 package br.ufjf.dcc025.rufood.servico;
 
+import br.ufjf.dcc025.rufood.enums.SituacaoPedido;
 import br.ufjf.dcc025.rufood.excecao.DadoInvalidoException;
 import br.ufjf.dcc025.rufood.excecao.PersistenciaException;
+import br.ufjf.dcc025.rufood.excecao.SituacaoInvalidaException;
 import br.ufjf.dcc025.rufood.modelo.Cliente;
 import br.ufjf.dcc025.rufood.modelo.Endereco;
 import br.ufjf.dcc025.rufood.modelo.Motoboy;
+import br.ufjf.dcc025.rufood.modelo.Pedido;
 import br.ufjf.dcc025.rufood.modelo.Restaurante;
 import br.ufjf.dcc025.rufood.modelo.Usuario;
 import br.ufjf.dcc025.rufood.repositorio.ClienteRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.MotoboyRepositorio;
+import br.ufjf.dcc025.rufood.repositorio.PedidoRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.Repositorio;
 import br.ufjf.dcc025.rufood.repositorio.RestauranteRepositorio;
 import java.util.ArrayList;
@@ -19,6 +23,7 @@ public class UsuarioServico {
     private final Repositorio<Cliente> clienteRepositorio;
     private final Repositorio<Restaurante> restauranteRepositorio;
     private final Repositorio<Motoboy> motoboyRepositorio;
+    private final Repositorio<Pedido> pedidoRepositorio;
     private final RestauranteServico restauranteServico;
     private final MotoboyServico motoboyServico;
 
@@ -26,6 +31,7 @@ public class UsuarioServico {
         this.clienteRepositorio = new ClienteRepositorio();
         this.restauranteRepositorio = new RestauranteRepositorio();
         this.motoboyRepositorio = new MotoboyRepositorio();
+        this.pedidoRepositorio = new PedidoRepositorio();
         this.restauranteServico = new RestauranteServico();
         this.motoboyServico = new MotoboyServico();
     }
@@ -105,8 +111,17 @@ public class UsuarioServico {
         return cliente;
     }
 
-    public void removerCliente(String idCliente) throws DadoInvalidoException, PersistenciaException {
+    public void removerCliente(String idCliente)
+            throws DadoInvalidoException, PersistenciaException, SituacaoInvalidaException {
         Cliente cliente = buscarClienteObrigatorio(idCliente);
+        for (Pedido pedido : pedidoRepositorio.listarTodos()) {
+            if (pedido.getCliente() != null
+                    && cliente.getId().equals(pedido.getCliente().getId())
+                    && pedido.getSituacao() != SituacaoPedido.ENTREGUE
+                    && pedido.getSituacao() != SituacaoPedido.RECUSADO) {
+                throw new SituacaoInvalidaException("Nao e possivel remover um cliente com pedido em andamento.");
+            }
+        }
         clienteRepositorio.remover(cliente.getId());
     }
 

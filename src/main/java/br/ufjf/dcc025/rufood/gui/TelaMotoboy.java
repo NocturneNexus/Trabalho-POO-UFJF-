@@ -1,7 +1,6 @@
 /* Lucas Cioletti - 202365103AB */
 package br.ufjf.dcc025.rufood.gui;
 
-import br.ufjf.dcc025.rufood.enums.SituacaoPedido;
 import br.ufjf.dcc025.rufood.excecao.CodigoEntregaInvalidoException;
 import br.ufjf.dcc025.rufood.excecao.DadoInvalidoException;
 import br.ufjf.dcc025.rufood.excecao.PersistenciaException;
@@ -28,10 +27,6 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Painel do motoboy: entregas, pedidos disponíveis, preferências,
- * extrato e dados da conta.
- */
 public class TelaMotoboy extends JFrame {
     private Motoboy motoboy;
     private final MotoboyServico motoboyServico;
@@ -85,7 +80,6 @@ public class TelaMotoboy extends JFrame {
         labelCabecalho = new JLabel();
         add(labelCabecalho, BorderLayout.NORTH);
 
-        // A primeira aba adicionada é a que abre
         JTabbedPane abas = new JTabbedPane();
         abas.addTab("Minhas Entregas", criarAbaEntregas());
         abas.addTab("Pedidos Disponiveis", criarAbaDisponiveis());
@@ -95,7 +89,6 @@ public class TelaMotoboy extends JFrame {
         add(abas, BorderLayout.CENTER);
     }
 
-    // Cria um modelo de tabela somente para leitura
     private DefaultTableModel criarModelo(String... colunas) {
         return new DefaultTableModel(colunas, 0) {
             @Override
@@ -226,7 +219,6 @@ public class TelaMotoboy extends JFrame {
         preencherCampos();
     }
 
-    // Relê os arquivos sem apagar o que está sendo digitado nos formulários
     private void atualizarListas() {
         atualizarCabecalho();
         atualizarTabelaEntregas();
@@ -249,12 +241,12 @@ public class TelaMotoboy extends JFrame {
         try {
             for (Pedido pedido : entregaServico.listarMeusPedidos(motoboy.getId())) {
                 modeloTabelaEntregas.addRow(new Object[]{
-                        pedido.getId(),
-                        pedido.getCliente().getNome(),
-                        pedido.getRestaurante().getEndereco(),
-                        pedido.getCliente().getEndereco(),
-                        pedido.getSituacao(),
-                        formatarValor(pedido.getFrete())
+                    pedido.getId(),
+                    pedido.getCliente().getNome(),
+                    pedido.getRestaurante().getEndereco(),
+                    pedido.getCliente().getEndereco(),
+                    pedido.getSituacao(),
+                    formatarValor(pedido.getFrete())
                 });
             }
         } catch (DadoInvalidoException | PersistenciaException e) {
@@ -264,26 +256,24 @@ public class TelaMotoboy extends JFrame {
 
     private void atualizarTabelaDisponiveis() {
         modeloTabelaDisponiveis.setRowCount(0);
-        // Indisponível não é erro: apenas avisa na própria aba
-        if (!motoboy.isDisponivel()) {
-            labelAvisoDisponiveis.setText("Voce esta indisponivel. Altere em Preferencias para ver pedidos.");
-            return;
-        }
-        labelAvisoDisponiveis.setText("Pedidos compativeis com as suas preferencias:");
         try {
-            for (Pedido pedido : entregaServico.listarPedidosDisponiveis(motoboy.getId())) {
+            List<Pedido> disponiveis = entregaServico.listarPedidosDisponiveis(motoboy.getId());
+            labelAvisoDisponiveis.setText("Pedidos compativeis com as suas preferencias:");
+            for (Pedido pedido : disponiveis) {
                 Endereco retirada = pedido.getRestaurante().getEndereco();
                 Endereco entrega = pedido.getCliente().getEndereco();
                 modeloTabelaDisponiveis.addRow(new Object[]{
-                        pedido.getId(),
-                        retirada,
-                        entrega,
-                        freteServico.calcularDistancia(retirada, entrega) + " km",
-                        formatarValor(pedido.getFrete()),
-                        freteServico.calcularVolume(pedido)
+                    pedido.getId(),
+                    retirada,
+                    entrega,
+                    freteServico.calcularDistancia(retirada, entrega) + " km",
+                    formatarValor(pedido.getFrete()),
+                    freteServico.calcularVolume(pedido)
                 });
             }
-        } catch (DadoInvalidoException | PersistenciaException | SituacaoInvalidaException e) {
+        } catch (SituacaoInvalidaException e) {
+            labelAvisoDisponiveis.setText(e.getMessage() + " Altere em Preferencias para ver pedidos.");
+        } catch (DadoInvalidoException | PersistenciaException e) {
             mostrarErro(e.getMessage());
         }
     }
@@ -295,11 +285,11 @@ public class TelaMotoboy extends JFrame {
             List<Pedido> entregas = entregaServico.listarExtrato(motoboy.getId());
             for (Pedido pedido : entregas) {
                 modeloTabelaExtrato.addRow(new Object[]{
-                        pedido.getId(),
-                        pedido.getCliente().getNome(),
-                        formatarValor(pedido.getFrete()),
-                        formatarValor(pedido.getGorjeta()),
-                        formatarValor(pedido.getFrete() + pedido.getGorjeta())
+                    pedido.getId(),
+                    pedido.getCliente().getNome(),
+                    formatarValor(pedido.getFrete()),
+                    formatarValor(pedido.getGorjeta()),
+                    formatarValor(entregaServico.calcularGanho(pedido))
                 });
             }
             labelTotalGanho.setText("Total ganho: " + formatarValor(entregaServico.calcularTotalGanho(entregas)));
@@ -335,7 +325,6 @@ public class TelaMotoboy extends JFrame {
         } catch (DadoInvalidoException | SituacaoInvalidaException | PersistenciaException e) {
             mostrarErro(e.getMessage());
         }
-        // Atualiza também após erro, pois a lista pode estar desatualizada
         atualizarListas();
     }
 
@@ -346,12 +335,6 @@ public class TelaMotoboy extends JFrame {
             return;
         }
         String idPedido = String.valueOf(modeloTabelaEntregas.getValueAt(linha, 0));
-        SituacaoPedido situacao = (SituacaoPedido) modeloTabelaEntregas.getValueAt(linha, 4);
-        // Evita pedir o código de um pedido que ainda não saiu ou já foi entregue
-        if (situacao != SituacaoPedido.EM_ENTREGA) {
-            mostrarAviso("Somente pedidos em entrega podem ser finalizados.");
-            return;
-        }
         String codigo = JOptionPane.showInputDialog(this, "Informe o codigo fornecido pelo cliente:");
         if (codigo == null) {
             return;
@@ -361,7 +344,7 @@ public class TelaMotoboy extends JFrame {
             atualizarListas();
             JOptionPane.showMessageDialog(this, "Entrega finalizada com sucesso.");
         } catch (CodigoEntregaInvalidoException | DadoInvalidoException
-                 | SituacaoInvalidaException | PersistenciaException e) {
+                | SituacaoInvalidaException | PersistenciaException e) {
             mostrarErro(e.getMessage());
         }
     }
@@ -386,7 +369,6 @@ public class TelaMotoboy extends JFrame {
             int x = Integer.parseInt(campoEnderecoXConta.getText().trim());
             int y = Integer.parseInt(campoEnderecoYConta.getText().trim());
             Endereco endereco = new Endereco(campoEnderecoDescricaoConta.getText(), x, y);
-            // As preferências são mantidas; elas têm uma aba própria
             motoboyServico.editarMotoboy(
                     motoboy.getId(),
                     campoNomeConta.getText(),

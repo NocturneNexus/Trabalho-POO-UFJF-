@@ -37,6 +37,7 @@ public abstract class Usuario {
         if (nome == null || nome.trim().length() <= 1) {
             throw new DadoInvalidoException("O nome deve ter mais de um caractere.");
         }
+        validarSemPontoEVirgula(nome, "O nome");
         this.nome = nome.trim();
     }
 
@@ -48,6 +49,7 @@ public abstract class Usuario {
         if (email == null || email.trim().isEmpty()) {
             throw new DadoInvalidoException("O e-mail e obrigatorio.");
         }
+        validarSemPontoEVirgula(email, "O e-mail");
         this.email = email.trim();
     }
 
@@ -59,6 +61,7 @@ public abstract class Usuario {
         if (senha == null || senha.trim().isEmpty()) {
             throw new DadoInvalidoException("A senha e obrigatoria.");
         }
+        validarSemPontoEVirgula(senha, "A senha");
         this.senha = senha;
     }
 
@@ -71,6 +74,12 @@ public abstract class Usuario {
             throw new DadoInvalidoException("O endereco e obrigatorio.");
         }
         this.endereco = endereco;
+    }
+
+    private void validarSemPontoEVirgula(String valor, String campo) throws DadoInvalidoException {
+        if (valor.contains(";")) {
+            throw new DadoInvalidoException(campo + " nao pode conter ;.");
+        }
     }
 
     @Override

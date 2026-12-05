@@ -70,14 +70,14 @@ public class CupomRepositorio implements Repositorio<Cupom> {
         if (!arquivo.exists()) {
             return cupons;
         }
-        try (BufferedReader reader = new BufferedReader(
+        try (BufferedReader leitor = new BufferedReader(
                 new InputStreamReader(new FileInputStream(arquivo), StandardCharsets.UTF_8))) {
             String linha;
-            while ((linha = reader.readLine()) != null) {
+            while ((linha = leitor.readLine()) != null) {
                 if (linha.trim().isEmpty()) {
                     continue;
                 }
-                cupons.add(parseLinha(linha));
+                cupons.add(converterLinha(linha));
             }
         } catch (IOException | DadoInvalidoException | DateTimeParseException | IllegalArgumentException e) {
             throw new PersistenciaException("Erro ao ler cupons do arquivo.");
@@ -121,11 +121,11 @@ public class CupomRepositorio implements Repositorio<Cupom> {
 
     private void escreverTodos(List<Cupom> cupons) throws PersistenciaException {
         garantirPasta();
-        try (BufferedWriter writer = new BufferedWriter(
+        try (BufferedWriter escritor = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(ARQUIVO), StandardCharsets.UTF_8))) {
             for (Cupom cupom : cupons) {
-                writer.write(formatarLinha(cupom));
-                writer.newLine();
+                escritor.write(formatarLinha(cupom));
+                escritor.newLine();
             }
         } catch (IOException e) {
             throw new PersistenciaException("Erro ao gravar cupons no arquivo.");
@@ -147,7 +147,7 @@ public class CupomRepositorio implements Repositorio<Cupom> {
                 + cupom.getIdRestaurante();
     }
 
-    private Cupom parseLinha(String linha) throws DadoInvalidoException {
+    private Cupom converterLinha(String linha) throws DadoInvalidoException {
         String[] partes = linha.split(";", -1);
         if (partes.length < 5) {
             throw new DadoInvalidoException("Linha de cupom invalida.");

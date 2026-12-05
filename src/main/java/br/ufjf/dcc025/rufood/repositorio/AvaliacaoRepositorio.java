@@ -70,14 +70,14 @@ public class AvaliacaoRepositorio implements Repositorio<Avaliacao> {
         if (!arquivo.exists()) {
             return avaliacoes;
         }
-        try (BufferedReader reader = new BufferedReader(
+        try (BufferedReader leitor = new BufferedReader(
                 new InputStreamReader(new FileInputStream(arquivo), StandardCharsets.UTF_8))) {
             String linha;
-            while ((linha = reader.readLine()) != null) {
+            while ((linha = leitor.readLine()) != null) {
                 if (linha.trim().isEmpty()) {
                     continue;
                 }
-                avaliacoes.add(parseLinha(linha));
+                avaliacoes.add(converterLinha(linha));
             }
         } catch (IOException | DadoInvalidoException | NumberFormatException e) {
             throw new PersistenciaException("Erro ao ler avaliacoes do arquivo.");
@@ -101,11 +101,11 @@ public class AvaliacaoRepositorio implements Repositorio<Avaliacao> {
 
     private void escreverTodos(List<Avaliacao> avaliacoes) throws PersistenciaException {
         garantirPasta();
-        try (BufferedWriter writer = new BufferedWriter(
+        try (BufferedWriter escritor = new BufferedWriter(
                 new OutputStreamWriter(new FileOutputStream(ARQUIVO), StandardCharsets.UTF_8))) {
             for (Avaliacao avaliacao : avaliacoes) {
-                writer.write(formatarLinha(avaliacao));
-                writer.newLine();
+                escritor.write(formatarLinha(avaliacao));
+                escritor.newLine();
             }
         } catch (IOException e) {
             throw new PersistenciaException("Erro ao gravar avaliacoes no arquivo.");
@@ -125,7 +125,7 @@ public class AvaliacaoRepositorio implements Repositorio<Avaliacao> {
                 + avaliacao.getEstrelas();
     }
 
-    private Avaliacao parseLinha(String linha) throws DadoInvalidoException {
+    private Avaliacao converterLinha(String linha) throws DadoInvalidoException {
         String[] partes = linha.split(";", -1);
         if (partes.length < 3) {
             throw new DadoInvalidoException("Linha de avaliacao invalida.");

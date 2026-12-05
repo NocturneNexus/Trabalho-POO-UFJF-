@@ -103,7 +103,10 @@ public class CardapioServico {
         List<ItemCardapio> itensRestaurante = listarItens(idRestaurante);
         Map<String, List<ItemCardapio>> secoes = new LinkedHashMap<>();
         for (ItemCardapio item : itensRestaurante) {
-            secoes.computeIfAbsent(item.getSecao(), chave -> new ArrayList<>()).add(item);
+            if (!secoes.containsKey(item.getSecao())) {
+                secoes.put(item.getSecao(), new ArrayList<>());
+            }
+            secoes.get(item.getSecao()).add(item);
         }
         return secoes;
     }

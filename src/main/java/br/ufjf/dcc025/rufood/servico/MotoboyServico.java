@@ -5,36 +5,41 @@ import br.ufjf.dcc025.rufood.enums.SituacaoPedido;
 import br.ufjf.dcc025.rufood.excecao.DadoInvalidoException;
 import br.ufjf.dcc025.rufood.excecao.PersistenciaException;
 import br.ufjf.dcc025.rufood.excecao.SituacaoInvalidaException;
+import br.ufjf.dcc025.rufood.modelo.Cliente;
 import br.ufjf.dcc025.rufood.modelo.Endereco;
 import br.ufjf.dcc025.rufood.modelo.Motoboy;
 import br.ufjf.dcc025.rufood.modelo.Pedido;
+import br.ufjf.dcc025.rufood.modelo.Restaurante;
+import br.ufjf.dcc025.rufood.repositorio.ClienteRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.MotoboyRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.PedidoRepositorio;
 import br.ufjf.dcc025.rufood.repositorio.Repositorio;
+import br.ufjf.dcc025.rufood.repositorio.RestauranteRepositorio;
 import java.util.List;
 
-/**
- * Regras de cadastro, edição, remoção e preferências dos motoboys.
- */
 public class MotoboyServico {
     private final Repositorio<Motoboy> motoboyRepositorio;
     private final Repositorio<Pedido> pedidoRepositorio;
+    private final Repositorio<Cliente> clienteRepositorio;
+    private final Repositorio<Restaurante> restauranteRepositorio;
 
     public MotoboyServico() {
         this.motoboyRepositorio = new MotoboyRepositorio();
         this.pedidoRepositorio = new PedidoRepositorio();
+        this.clienteRepositorio = new ClienteRepositorio();
+        this.restauranteRepositorio = new RestauranteRepositorio();
     }
 
-    // Permite informar outros repositórios (útil em testes)
     public MotoboyServico(Repositorio<Motoboy> motoboyRepositorio, Repositorio<Pedido> pedidoRepositorio) throws DadoInvalidoException {
         if (motoboyRepositorio == null || pedidoRepositorio == null) {
             throw new DadoInvalidoException("Os repositorios sao obrigatorios.");
         }
         this.motoboyRepositorio = motoboyRepositorio;
         this.pedidoRepositorio = pedidoRepositorio;
+        this.clienteRepositorio = new ClienteRepositorio();
+        this.restauranteRepositorio = new RestauranteRepositorio();
     }
 
-    // O id nulo faz o próprio modelo gerar um UUID
     public Motoboy cadastrarMotoboy(
             String nome,
             String email,
@@ -60,7 +65,6 @@ public class MotoboyServico {
         return motoboy;
     }
 
-    // Só grava se todos os setters aceitarem os novos dados
     public void editarMotoboy(
             String idMotoboy,
             String nome,
@@ -73,6 +77,7 @@ public class MotoboyServico {
             int volumeMaximo
     ) throws DadoInvalidoException, PersistenciaException {
         Motoboy motoboy = buscarMotoboyObrigatorio(idMotoboy);
+        verificarEmailDisponivel(email, motoboy.getId());
         motoboy.setNome(nome);
         motoboy.setEmail(email);
         motoboy.setSenha(senha);
@@ -84,8 +89,6 @@ public class MotoboyServico {
         motoboyRepositorio.salvar(motoboy);
     }
 
-    // Não permite remover quem tem pedido assumido e ainda não concluído,
-    // pois esse pedido ficaria preso a um motoboy inexistente
     public void removerMotoboy(String idMotoboy)
             throws DadoInvalidoException, PersistenciaException, SituacaoInvalidaException {
         Motoboy motoboy = buscarMotoboyObrigatorio(idMotoboy);
@@ -121,7 +124,30 @@ public class MotoboyServico {
         return motoboyRepositorio.listarTodos();
     }
 
-    // Centraliza a validação do id e a mensagem de "não encontrado"
+    private void verificarEmailDisponivel(String email, String idMotoboyAtual) throws DadoInvalidoException, PersistenciaException {
+        if (email == null || email.trim().isEmpty()) {
+            throw new DadoInvalidoException("O e-mail e obrigatorio.");
+        }
+        String emailNormalizado = email.trim();
+        for (Motoboy outroMotoboy : motoboyRepositorio.listarTodos()) {
+            if (outroMotoboy.getEmail() != null
+                    && outroMotoboy.getEmail().equalsIgnoreCase(emailNormalizado)
+                    && !outroMotoboy.getId().equals(idMotoboyAtual)) {
+                throw new DadoInvalidoException("Este e-mail ja esta cadastrado.");
+            }
+        }
+        for (Cliente cliente : clienteRepositorio.listarTodos()) {
+            if (cliente.getEmail() != null && cliente.getEmail().equalsIgnoreCase(emailNormalizado)) {
+                throw new DadoInvalidoException("Este e-mail ja esta cadastrado.");
+            }
+        }
+        for (Restaurante restaurante : restauranteRepositorio.listarTodos()) {
+            if (restaurante.getEmail() != null && restaurante.getEmail().equalsIgnoreCase(emailNormalizado)) {
+                throw new DadoInvalidoException("Este e-mail ja esta cadastrado.");
+            }
+        }
+    }
+
     private Motoboy buscarMotoboyObrigatorio(String idMotoboy) throws DadoInvalidoException, PersistenciaException {
         if (idMotoboy == null || idMotoboy.trim().isEmpty()) {
             throw new DadoInvalidoException("O identificador do motoboy e obrigatorio.");
